@@ -1330,9 +1330,10 @@ function alCambiarDatos(claves) {
 
 // Service worker: guarda la app en el teléfono para que abra sin señal (solo en https).
 function registrarServiceWorker() {
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('./sw.js').catch((error) => console.error('Service worker', error));
-  }
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  try {
+    navigator.serviceWorker.register('./sw.js').catch(() => { /* en algunas vistas previas no se permite: no pasa nada */ });
+  } catch { /* igual */ }
 }
 
 iniciar();
