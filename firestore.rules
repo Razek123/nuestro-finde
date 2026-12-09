@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// ==========================================================================
+// Reglas de seguridad de Firestore para "Nuestro finde".
+// Pégalas en: Consola de Firebase → Firestore Database → Reglas → Publicar.
+//
+// ANTES DE PUBLICAR: cambia los dos correos de abajo por los reales
+// (los mismos que pusiste en firebase-config.js y en Authentication).
+// ==========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function correo() {
+      return request.auth != null ? request.auth.token.email.lower() : '';
+    }
+    function esPiloto()   { return correo() == 'TU_CORREO@ejemplo.com'; }
+    function esCopiloto() { return correo() == 'CORREO_DE_MAR@ejemplo.com'; }
+    function esMiembro()  { return esPiloto() || esCopiloto(); }
+
+    match /viajes/{viaje} {
+
+      // Lo que los dos ven. Solo tú lo cambias.
+      match /itinerario/{id} { allow read: if esMiembro(); allow write: if esPiloto(); }
+      match /pistas/{id}     { allow read: if esMiembro(); allow write: if esPiloto(); }
+
+      // Sorpresas, notitas y textos de pistas: Mar puede leer cada uno
+      // solo cuando la hora del SERVIDOR ya pasó su campo "revelar".
+      match /secretos/{id} {
+        allow read: if esPiloto() || (esCopiloto() && request.time >= resource.data.revelar);
+        allow write: if esPiloto();
+      }
+
+      // Solo tú: logística de cada parada y todos los gastos.
+      match /privado/{id} { allow read, write: if esPiloto(); }
+      match /gastos/{id}  { allow read, write: if esPiloto(); }
+
+      // Notitas leídas: Mar las marca, tú las ves.
+      match /lecturas/{id} { allow read, write: if esMiembro(); }
+
+      // Preparativos: Mar solo ve, marca, agrega y quita los compartidos ("ambos").
+      match /preparativos/{id} {
+        allow read: if esPiloto() || (esCopiloto() && resource.data.para == 'ambos');
+        allow create: if esPiloto() || (esCopiloto() && request.resource.data.para == 'ambos');
+        allow update: if esPiloto() || (esCopiloto() && resource.data.para == 'ambos' && request.resource.data.para == 'ambos');
+        allow delete: if esPiloto() || (esCopiloto() && resource.data.para == 'ambos');
+      }
+
+      // Fotos: los dos las suben. Mar solo puede quitar las suyas. Máximo ~1 MB por foto.
+      match /fotos/{id} {
+        allow read: if esMiembro();
+        allow create: if esMiembro() && request.resource.data.datos.size() < 1048000;
+        allow delete: if esPiloto() || (esCopiloto() && resource.data.subidaPor == 'copiloto');
+      }
+
+      // Playlist y marca de "ya se cargó el Plan Maestro".
+      match /extras/{id} { allow read: if esMiembro(); allow write: if esPiloto(); }
+    }
+  }
+}

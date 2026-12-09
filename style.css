@@ -1,0 +1,2627 @@
+/* ==========================================================================
+   Nuestro finde / style.css  (versión pastel)
+
+   Idea central: es un road trip. Tú ves el tablero del coche (el tanque es el
+   presupuesto); Mar ve la ventana: la carretera, el carrito y las paradas.
+
+   Cada color pastel tiene un significado y lo conserva en toda la app:
+     rosa       = Mar (sus palomitas, sus corazones y el carrito)
+     cielo      = tú, el piloto (tus palomitas y tus corazones)
+     menta      = dinero que queda (tanque lleno)
+     durazno    = aviso: queda poco
+     mantequilla= lo que está pasando ahora (como el sol)
+     Vie / Sáb / Dom = durazno / menta / lila
+
+   Orden del archivo:
+     1. Variables             9. Formularios y botones
+     2. Base / reset         10. Gastos
+     3. Roles                11. Maleta
+     4. Estructura           12. Navegación inferior
+     5. Encabezado y demo    13. Aviso y corazones
+     6. Tanque               14. Animaciones y accesibilidad
+     7. Escena (carretera)   15. Notitas y sorpresas
+     8. Itinerario           16. Playlist
+                             17. Álbum
+                             18. Plan y editor
+                             19. Hojas (diálogos)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. VARIABLES
+   ========================================================================== */
+:root {
+  /* --- Fondos y texto --- */
+  --cielo-claro: #eaf3ff;   /* arriba del fondo */
+  --lavanda: #f4efff;       /* en medio */
+  --rubor: #fff0f5;         /* abajo: rosita */
+  --papel: #ffffff;         /* tarjetas */
+  --tinta: #2d2a4a;         /* texto: morado muy oscuro, más suave que el negro */
+  --tinta-suave: #625e85;   /* texto secundario; contraste ~5:1 sobre blanco */
+  --borde: #e6e0f7;         /* líneas divisorias */
+
+  /* --- Pastel: cada uno con su versión clara (fondos) y su "tinta" (texto legible sobre blanco) --- */
+  --rosa: #ff9ec4;        --rosa-claro: #ffe3ef;        --rosa-tinta: #b8346f;
+  --cielo: #a8d2ff;       --cielo-claro-2: #e2f0ff;     --cielo-tinta: #2a68b5;
+  --menta: #8fe3c3;       --menta-claro: #dcf7ec;       --menta-tinta: #1b7a58;
+  --durazno: #ffbf98;     --durazno-claro: #ffeadd;     --durazno-tinta: #a8501a;
+  --lila: #c9b6ff;        --lila-claro: #efe8ff;        --lila-tinta: #5f43c9;
+  --mantequilla: #ffe08a; --mantequilla-claro: #fff6d6; --mantequilla-tinta: #7d5a00;
+
+  /* --- Sombra: tintada de lila, no gris. Las sombras grises ensucian los pasteles. --- */
+  --sombra: 0 10px 28px rgb(95 67 201 / 0.10), 0 2px 6px rgb(95 67 201 / 0.06);
+
+  /* --- Tipografía --- */
+  --fuente-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --fuente-texto: "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Escala con razón 1.25 */
+  --t-xs: 0.75rem;     /* 12px */
+  --t-sm: 0.8125rem;   /* 13px */
+  --t-base: 1rem;      /* 16px: también el mínimo en inputs (menos = zoom en iPhone) */
+  --t-md: 1.25rem;     /* 20px */
+  --t-lg: 1.5625rem;   /* 25px */
+  --t-xl: 2rem;        /* 32px */
+
+  /* Espaciado (múltiplos de 4px) */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --margen: 1.25rem;
+
+  /* Radios: más importante = más redondo */
+  --r-tarjeta: 24px;
+  --r-control: 16px;
+  --r-pastilla: 999px;
+
+  /* Curvas de movimiento */
+  --rebote: cubic-bezier(0.34, 1.56, 0.64, 1);  /* se pasa un poquito y regresa: el "boing" */
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);      /* frena despacito al final */
+
+  --alto-nav: 76px;
+}
+
+
+/* ==========================================================================
+   2. BASE / RESET
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;   /* el padding cuenta dentro del ancho: nada se desborda */
+}
+
+html {
+  background: var(--cielo-claro);  /* evita destellos blancos al rebotar el scroll en iPhone */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;   /* alto real visible en móvil */
+  /* Fondo como cielo de amanecer: azul arriba, lavanda, rosita abajo. */
+  background: linear-gradient(180deg, var(--cielo-claro) 0%, var(--lavanda) 45%, var(--rubor) 100%);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-base);
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;  /* sin recuadro gris al tocar */
+}
+
+h1, h2, h3, h4, p, ol, ul {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;      /* los controles no heredan la fuente por defecto */
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* hidden siempre gana. La navegación entre vistas funciona poniendo y quitando este atributo. */
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--lila-tinta);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   3. ROLES
+   Una sola regla: si el rol es copiloto, todo lo marcado data-solo="piloto" desaparece.
+   (Recuerda: esto es para la pantalla. La seguridad de los datos está en Firestore.)
+   ========================================================================== */
+body[data-rol="copiloto"] [data-solo="piloto"],
+body[data-rol="piloto"] [data-solo="copiloto"] {
+  display: none !important;
+}
+
+
+/* ==========================================================================
+   4. ESTRUCTURA
+   ========================================================================== */
+.app {
+  max-width: 480px;
+  margin-inline: auto;
+  padding:
+    calc(env(safe-area-inset-top) + var(--e-4))                          /* arriba: notch + 16px */
+    var(--margen)                                                         /* lados */
+    calc(var(--alto-nav) + env(safe-area-inset-bottom) + var(--e-6));    /* abajo: lugar para la barra */
+}
+
+.vistas {
+  margin-top: var(--e-5);
+}
+
+/* Cada vista apila sus bloques con 16px entre ellos. */
+.vista {
+  display: grid;
+  gap: var(--e-4);
+}
+
+/* Al cambiar de pestaña, la vista entra deslizándose un poquito hacia arriba. Responde a tu toque. */
+.vista:not([hidden]) {
+  animation: entrar 320ms var(--suave);
+}
+
+/* Tarjeta: el bloque blanco base. */
+.tarjeta {
+  background: var(--papel);
+  border-radius: var(--r-tarjeta);
+  box-shadow: var(--sombra);
+  padding: var(--e-5);
+}
+
+.seccion__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-md);
+  line-height: 1.2;
+}
+
+.seccion {
+  display: grid;
+  gap: var(--e-3);
+  margin-top: var(--e-3);
+}
+
+
+/* ==========================================================================
+   5. ENCABEZADO E INTERRUPTOR DE PRUEBA
+   ========================================================================== */
+.encabezado {
+  display: grid;
+  gap: var(--e-2);
+  justify-items: start;   /* la pastilla de cuenta regresiva no se estira */
+}
+
+.encabezado__saludo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-xl);
+  line-height: 1.1;
+}
+
+/* Pastilla de cuenta regresiva con un puntito de sol */
+.encabezado__cuenta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-2);
+  padding: var(--e-1) var(--e-3);
+  border-radius: var(--r-pastilla);
+  background: var(--papel);
+  box-shadow: var(--sombra);
+  font-size: var(--t-sm);
+  font-weight: 800;
+}
+
+.encabezado__cuenta::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mantequilla);
+  box-shadow: 0 0 0 3px var(--mantequilla-claro);
+}
+
+/* Interruptor de prueba: borde punteado = "esto es temporal". */
+.demo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  width: fit-content;
+  margin-bottom: var(--e-4);
+  padding: var(--e-1);
+  padding-left: var(--e-3);
+  border: 1.5px dashed var(--lila);
+  border-radius: var(--r-pastilla);
+  font-size: var(--t-sm);
+}
+
+.demo__texto {
+  color: var(--tinta-suave);
+  font-weight: 600;
+}
+
+.demo__boton {
+  min-height: 32px;
+  padding: 0 var(--e-3);
+  border: 0;
+  border-radius: var(--r-pastilla);
+  background: transparent;
+  font-weight: 800;
+  color: var(--tinta-suave);
+}
+
+.demo__boton[aria-pressed="true"] {
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+}
+
+
+/* ==========================================================================
+   6. TANQUE DEL PRESUPUESTO (solo piloto)
+   ========================================================================== */
+.tanque {
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* medidor | cifras */
+  align-items: center;
+  gap: var(--e-4);
+}
+
+.medidor {
+  display: block;
+  width: 100%;
+  overflow: visible;   /* que la aguja no se recorte si se pasa con el rebote */
+}
+
+.medidor__pista,
+.medidor__relleno {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;   /* extremos redondos, más tiernos */
+}
+
+.medidor__pista {
+  stroke: var(--lila-claro);
+}
+
+.medidor__relleno {
+  stroke: var(--menta);
+  /* stroke-dasharray "X 100": dibuja X unidades y deja 100 de hueco. Como el arco mide 100 (pathLength), X = porcentaje.
+     Arranca en 0 y app.js lo llena: así al abrir la app el tanque "se llena" con animación. */
+  stroke-dasharray: 0 100;
+  transition: stroke-dasharray 1100ms var(--suave), stroke 300ms;
+}
+
+.medidor__marca {
+  font-family: var(--fuente-texto);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--tinta-suave);
+}
+
+.medidor__aguja {
+  /* --angulo llega desde app.js: -90deg (vacío) a 90deg (lleno). Arranca en vacío. */
+  transform: rotate(var(--angulo, -90deg));
+  /* El giro debe ser sobre el centro del medidor (100,100), no sobre la esquina del SVG. */
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+  transition: transform 1200ms var(--rebote);   /* la aguja se pasa un poquito y regresa, como una de verdad */
+}
+
+.medidor__aguja line {
+  stroke: var(--tinta);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.medidor__aguja circle {
+  fill: var(--tinta);
+}
+
+.medidor__aguja .medidor__centro {
+  fill: var(--papel);
+}
+
+.tanque__etiqueta {
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.tanque__saldo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-xl);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;   /* dígitos del mismo ancho: el número no baila al cambiar */
+}
+
+.tanque__detalle {
+  margin-top: var(--e-1);
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+/* Queda menos del 20%: el tanque se pinta durazno. */
+.tanque[data-estado="bajo"] .medidor__relleno {
+  stroke: var(--durazno);
+}
+
+.tanque[data-estado="bajo"] .tanque__etiqueta {
+  color: var(--durazno-tinta);
+}
+
+/* Nos pasamos: el número se pinta durazno oscuro. */
+.tanque[data-estado="excedido"] .tanque__saldo,
+.tanque[data-estado="excedido"] .tanque__etiqueta {
+  color: var(--durazno-tinta);
+}
+
+
+/* ==========================================================================
+   7. ESCENA: LA CARRETERA
+   En SVG los colores se ponen con fill (relleno) y stroke (contorno), no con background/border.
+   ========================================================================== */
+.escena {
+  padding: 0;            /* el dibujo llega hasta las orillas */
+  overflow: hidden;      /* y se recorta con las esquinas redondas de la tarjeta */
+}
+
+.escena__svg {
+  display: block;        /* quita el espacio fantasma que deja un elemento "inline" abajo */
+  width: 100%;
+  height: auto;          /* el alto sale de la proporción del viewBox (360×230) */
+}
+
+.sol__halo   { fill: #fff3c4; }
+.sol__disco  { fill: #ffe08a; }
+
+.nube {
+  fill: #ffffff;
+  opacity: 0.95;
+  animation: mecer 9s ease-in-out infinite alternate;   /* alternate: va y regresa */
+}
+
+.nube--2 {
+  animation-duration: 12s;
+  animation-delay: -5s;   /* delay negativo = empieza "a la mitad", así no se mueven sincronizadas */
+}
+
+.colina--atras  { fill: #dccfff; }
+.colina--frente { fill: #c3f1dc; }
+
+.pino rect { fill: #caa281; }
+.pino path { fill: #7fd3ad; stroke: #7fd3ad; stroke-width: 2; stroke-linejoin: round; }   /* el contorno del mismo color redondea las puntas */
+
+.cabana__muro      { fill: #ffd9c4; }
+.cabana__techo     { fill: #e98fb4; }
+.cabana__chimenea  { fill: #b8a5e3; }
+.cabana__ventana   { fill: #fff1b0; }
+.cabana__puerta    { fill: #caa281; }
+
+/* Humito: dos bolitas que suben, crecen y se desvanecen, una detrás de otra. */
+.humo {
+  fill: #ffffff;
+  transform-box: fill-box;      /* en SVG, que el "centro" sea el de la bolita y no el del dibujo completo */
+  transform-origin: center;
+  animation: humo 3.2s ease-out infinite;
+}
+
+.humo--2 {
+  animation-delay: -1.6s;
+}
+
+.camino {
+  fill: none;
+  stroke: #b4add6;
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+
+.camino__linea {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-dasharray: 7 9;    /* rayas de 7 con huecos de 9: la línea del centro de la carretera */
+  stroke-linecap: round;
+}
+
+/* Banderitas de los días */
+.banderita__punto {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.banderita[data-dia="0"] .banderita__punto { fill: var(--durazno); }
+.banderita[data-dia="1"] .banderita__punto { fill: var(--menta); }
+.banderita[data-dia="2"] .banderita__punto { fill: var(--lila); }
+
+.banderita__texto {
+  font-family: var(--fuente-display);
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--tinta);
+  /* Contorno blanco detrás de las letras para que se lean sobre cualquier fondo.
+     paint-order: stroke = pinta primero el contorno y encima el relleno. */
+  stroke: #ffffff;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+/* --- El carrito --- */
+.carro__sombra      { fill: var(--tinta); opacity: 0.14; }
+.carro__carroceria  { fill: var(--rosa); }
+.carro__cabina      { fill: #ffc4dc; }
+.carro__ventana     { fill: #e4f2ff; }
+.carro__parrilla    { fill: var(--tinta); opacity: 0.45; }
+.carro__lena--1     { fill: #c9946b; }
+.carro__lena--2     { fill: #b07c55; }
+.carro__faro        { fill: #fff0b3; }
+.carro__calavera    { fill: #ff6f9a; }
+.carro__corazon     { fill: #ffffff; }
+.rueda__llanta      { fill: var(--tinta); }
+.rueda__rin         { fill: var(--lila-claro); }
+.rueda__rayo        { stroke: var(--tinta); stroke-width: 1.4; stroke-linecap: round; }
+
+/* La carrocería rebota suavecito todo el tiempo, como un coche encendido. */
+.carro__cuerpo {
+  animation: rebotar 520ms ease-in-out infinite alternate;
+}
+
+/* Las llantas giran sobre su propio centro... */
+.rueda {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ...pero solo mientras el carrito avanza (app.js agrega la clase .carro--en-marcha). */
+.carro--en-marcha .rueda {
+  animation: girar 420ms linear infinite;
+}
+
+.carro--en-marcha .carro__cuerpo {
+  animation-duration: 180ms;   /* en marcha rebota más rápido */
+}
+
+
+/* ==========================================================================
+   8. PRÓXIMA PARADA E ITINERARIO
+   ========================================================================== */
+.proxima {
+  display: flex;
+  align-items: center;
+  gap: var(--e-4);
+  background: var(--mantequilla-claro);
+}
+
+.proxima__icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--mantequilla);
+}
+
+.proxima__icono svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.proxima__titulo {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--mantequilla-tinta);
+}
+
+.proxima__actividad {
+  font-family: var(--fuente-display);
+  font-weight: 500;
+  font-size: var(--t-md);
+  line-height: 1.25;
+}
+
+.proxima__hora {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.itinerario {
+  display: grid;
+  gap: var(--e-4);
+  margin-top: var(--e-3);
+}
+
+/* Cada día define su color en una variable; los puntos de ese día la usan. */
+.dia                 { --color-dia: var(--durazno); --color-dia-claro: var(--durazno-claro); }
+.dia[data-dia="1"]   { --color-dia: var(--menta);   --color-dia-claro: var(--menta-claro); }
+.dia[data-dia="2"]   { --color-dia: var(--lila);    --color-dia-claro: var(--lila-claro); }
+
+.dia {
+  padding: var(--e-4) var(--e-5) var(--e-5);
+  border-radius: var(--r-tarjeta);
+  background: var(--papel);
+  box-shadow: var(--sombra);
+}
+
+.dia__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  margin-bottom: var(--e-4);
+}
+
+/* El nombre del día va en una pastilla de su color */
+.dia__nombre {
+  padding: 2px var(--e-3);
+  border-radius: var(--r-pastilla);
+  background: var(--color-dia);
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-base);
+}
+
+.dia__fecha {
+  font-size: var(--t-sm);
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.linea {
+  position: relative;
+  display: grid;
+  gap: var(--e-4);
+  padding-left: 1.75rem;   /* espacio para la línea y los puntos */
+}
+
+/* La línea vertical punteada: parece la raya del centro de una carretera. */
+.linea::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  /* repeating-linear-gradient: 6px de color, 6px transparente, y se repite. */
+  background: repeating-linear-gradient(to bottom, var(--borde) 0 6px, transparent 6px 12px);
+}
+
+.evento {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.75rem 1fr;   /* hora | actividad */
+  gap: var(--e-2);
+  align-items: baseline;
+}
+
+/* El punto de cada evento: aro del color del día. */
+.evento::before {
+  content: "";
+  position: absolute;
+  left: calc(1px - 1.75rem);   /* regresa al carril de la línea (centro en x = 7.5px) */
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--papel);
+  border: 3px solid var(--color-dia);
+}
+
+.evento__hora {
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.evento__info {
+  display: flex;
+  flex-wrap: wrap;           /* si no cabe, la etiqueta baja a la siguiente línea */
+  align-items: center;
+  gap: var(--e-1) var(--e-2);
+}
+
+/* Detalle, logística y botones ocupan el renglón completo (flex-basis: 100%). */
+.evento__detalle,
+.evento__logistica,
+.evento__acciones {
+  flex-basis: 100%;
+}
+
+.evento__detalle {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+  line-height: 1.4;
+}
+
+/* Tu logística: con un candadito, para recordar que Mar no la ve. */
+.evento__logistica {
+  display: flex;
+  gap: var(--e-1);
+  padding: var(--e-1) var(--e-2);
+  border-radius: 10px;
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.evento__logistica::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--icono-candado) center / contain no-repeat;
+  mask: var(--icono-candado) center / contain no-repeat;
+}
+
+.evento__detalle:empty,
+.evento__logistica:empty {
+  display: none;
+}
+
+.evento__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.evento__acciones:not(:has(> :not([hidden]))) {
+  display: none;   /* :has() = "si no tiene ningún hijo visible", no ocupa lugar */
+}
+
+.evento__mapa {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: 28px;
+  padding: 0 var(--e-2);
+  border-radius: var(--r-pastilla);
+  background: var(--cielo-claro-2);
+  color: var(--cielo-tinta);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.evento__mapa svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.evento__etiqueta {
+  padding: 0 var(--e-2);
+  border-radius: var(--r-pastilla);
+  font-size: var(--t-xs);
+  font-weight: 800;
+}
+
+.evento__etiqueta:empty {
+  display: none;             /* sin texto, no ocupa lugar */
+}
+
+/* Ya pasó: punto relleno y texto apagado */
+.evento[data-estado="pasado"]::before {
+  background: var(--color-dia);
+}
+
+.evento[data-estado="pasado"] .evento__actividad {
+  color: var(--tinta-suave);
+}
+
+/* Está pasando ahora: punto amarillo con un halo que late */
+.evento[data-estado="ahora"]::before {
+  background: var(--mantequilla);
+  border-color: var(--mantequilla);
+  animation: latir 1.8s ease-out infinite;
+}
+
+.evento[data-estado="ahora"] .evento__actividad {
+  font-weight: 800;
+}
+
+.evento[data-estado="ahora"] .evento__etiqueta {
+  background: var(--mantequilla-claro);
+  color: var(--mantequilla-tinta);
+}
+
+.evento[data-estado="siguiente"] .evento__etiqueta {
+  background: var(--cielo-claro-2);
+  color: var(--cielo-tinta);
+}
+
+
+/* ==========================================================================
+   9. FORMULARIOS Y BOTONES
+   ========================================================================== */
+.form-gasto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* minmax(0, ...) deja que la columna se encoja: el carrusel de rubros se desliza por dentro en vez de ensanchar la página */
+  gap: var(--e-4);
+}
+
+.campo {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.campo__label {
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.campo__input {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--e-3) var(--e-4);
+  border: 2px solid var(--borde);
+  border-radius: var(--r-control);
+  background: #faf8ff;
+  font-size: var(--t-base);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.campo__input::placeholder {
+  color: #a7a2c4;
+}
+
+.campo__input:focus {
+  outline: none;
+  border-color: var(--lila);
+  box-shadow: 0 0 0 4px rgb(201 182 255 / 0.35);   /* halo lila = foco visible */
+}
+
+.campo__monto {
+  position: relative;
+}
+
+.campo__prefijo {
+  position: absolute;
+  left: var(--e-4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--fuente-display);
+  font-size: var(--t-md);
+  color: var(--menta-tinta);
+  pointer-events: none;   /* tocar el "$" enfoca el input */
+}
+
+.campo__input--monto {
+  padding-left: 2.25rem;
+  font-family: var(--fuente-display);
+  font-size: var(--t-md);
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;   /* sin flechitas (Firefox) */
+}
+
+.campo__input--monto::-webkit-inner-spin-button,
+.campo__input--monto::-webkit-outer-spin-button {
+  -webkit-appearance: none;   /* sin flechitas (Chrome/Safari) */
+  margin: 0;
+}
+
+/* Atajos: carrusel horizontal que se puede deslizar */
+.atajos {
+  display: flex;
+  gap: var(--e-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(var(--e-5) * -1);   /* llega a la orilla de la tarjeta... */
+  padding-inline: var(--e-5);             /* ...pero el primer atajo queda alineado */
+  padding-block: 2px;                     /* espacio para que no se corte el halo de foco */
+}
+
+.atajos::-webkit-scrollbar {
+  display: none;
+}
+
+.atajo {
+  flex: none;
+  min-height: 40px;
+  padding: 0 var(--e-4);
+  border: 2px solid var(--borde);
+  border-radius: var(--r-pastilla);
+  background: var(--papel);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  transition: background 150ms, border-color 150ms, transform 150ms var(--rebote);
+}
+
+.atajo:active {
+  transform: scale(0.94);
+}
+
+.atajo[aria-pressed="true"] {
+  border-color: var(--lila);
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+}
+
+/* Botón principal: botón "de caramelo" con un bordecito abajo que se hunde al presionarlo. */
+.boton {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--lila);
+  font-weight: 800;
+  font-size: var(--t-base);
+  box-shadow: 0 4px 0 #a690ee;              /* el "grosor" del botón */
+  transition: transform 100ms, box-shadow 100ms;
+}
+
+.boton:active {
+  transform: translateY(3px);               /* baja 3px... */
+  box-shadow: 0 1px 0 #a690ee;              /* ...y su grosor se reduce: parece que se presiona */
+}
+
+.boton--compacto {
+  width: auto;
+  min-height: 52px;
+  padding-inline: var(--e-4);
+}
+
+
+/* ==========================================================================
+   10. GASTOS
+   ========================================================================== */
+.lista-gastos {
+  padding-block: var(--e-2);
+}
+
+.gasto {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;   /* [inicial][concepto y hora][monto][borrar] */
+  align-items: center;
+  gap: var(--e-3);
+  padding-block: var(--e-3);
+}
+
+.gasto + .gasto {
+  border-top: 2px dotted var(--borde);
+}
+
+/* Bolita con la inicial del concepto. Su color es el del sobre del rubro (data-color). */
+.gasto__inicial {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  background: var(--rosa-claro);
+  color: var(--rosa-tinta);
+}
+
+.gasto[data-color="cielo"] .gasto__inicial   { background: var(--cielo-claro-2);  color: var(--cielo-tinta); }
+.gasto[data-color="menta"] .gasto__inicial   { background: var(--menta-claro);    color: var(--menta-tinta); }
+.gasto[data-color="durazno"] .gasto__inicial { background: var(--durazno-claro);  color: var(--durazno-tinta); }
+.gasto[data-color="lila"] .gasto__inicial    { background: var(--lila-claro);     color: var(--lila-tinta); }
+
+.gasto__concepto {
+  font-weight: 700;
+}
+
+.gasto__hora {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.gasto__monto {
+  font-family: var(--fuente-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.gasto__borrar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: calc(var(--e-2) * -1);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.gasto__borrar:active {
+  background: var(--rosa-claro);
+  color: var(--rosa-tinta);
+}
+
+/* Íconos de trazo: se pintan con el color del texto (currentColor). */
+.gasto__borrar svg,
+.nav__icono svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gasto__borrar svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Un gasto recién agregado entra con un pequeño rebote. */
+.gasto--nuevo {
+  animation: aparecer 500ms var(--rebote);
+}
+
+.vacio {
+  padding: var(--e-4);
+  color: var(--tinta-suave);
+}
+
+
+/* ==========================================================================
+   11. MALETA
+   ========================================================================== */
+.maleta__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.maleta__cuenta {
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra de avance */
+.barra {
+  height: 12px;
+  border-radius: var(--r-pastilla);
+  background: var(--papel);
+  box-shadow: inset 0 0 0 2px var(--borde);
+  overflow: hidden;
+}
+
+.barra__relleno {
+  display: block;
+  height: 100%;
+  width: calc(var(--avance, 0) * 100%);    /* --avance (0 a 1) lo pone app.js */
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--cielo), var(--rosa));   /* de tu color al de Mar: la maleta es de los dos */
+  transition: width 600ms var(--rebote);
+}
+
+.form-tarea {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--e-2);
+}
+
+/* Cada fila: [casilla y texto (el <label>)] [botón quitar] */
+.tarea-fila {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.tarea-fila + .tarea-fila {
+  border-top: 2px dotted var(--borde);
+}
+
+.tarea {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 56px;
+  cursor: pointer;     /* toda la fila es tocable porque es el <label> */
+}
+
+/* Checkbox redondito. appearance:none borra el dibujo nativo pero sigue siendo un checkbox real. */
+.tarea__check {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid #d6cdf3;
+  border-radius: 10px;
+  background-color: var(--papel);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 18px;
+  cursor: pointer;
+  transition: background-color 200ms, border-color 200ms;
+}
+
+/* Marcado: se rellena con el color de quien lo marcó y aparece la palomita blanca (un SVG como imagen de fondo). */
+.tarea__check:checked {
+  border-color: var(--cielo);
+  background-color: var(--cielo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+/* Saltito solo en la casilla que acabas de marcar (app.js le pone .tarea--recien),
+   no en todas cada vez que la lista se vuelve a dibujar. */
+.tarea--recien .tarea__check:checked {
+  animation: saltito 350ms var(--rebote);
+}
+
+.tarea[data-quien="copiloto"] .tarea__check:checked {
+  border-color: var(--rosa);
+  background-color: var(--rosa);
+}
+
+.tarea__texto {
+  flex: 1;
+  font-weight: 600;
+}
+
+.tarea__check:checked ~ .tarea__texto {
+  color: var(--tinta-suave);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--borde);
+}
+
+/* Pastillita de quién lo empacó */
+.tarea__quien {
+  padding: 0 var(--e-2);
+  border-radius: var(--r-pastilla);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  background: var(--cielo-claro-2);
+  color: var(--cielo-tinta);
+}
+
+.tarea__quien:empty {
+  display: none;
+}
+
+.tarea[data-quien="copiloto"] .tarea__quien {
+  background: var(--rosa-claro);
+  color: var(--rosa-tinta);
+}
+
+
+/* ==========================================================================
+   12. NAVEGACIÓN INFERIOR
+   ========================================================================== */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  max-width: 480px;
+  margin-inline: auto;
+  display: grid;
+  grid-auto-flow: column;     /* un botón por columna... */
+  grid-auto-columns: 1fr;     /* ...todas del mismo ancho. Si Mar solo tiene 2 botones, se reparten en 2. */
+  padding: var(--e-2) var(--e-3) calc(var(--e-2) + env(safe-area-inset-bottom));
+  background: var(--papel);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 24px rgb(95 67 201 / 0.10);
+}
+
+.nav__boton {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--e-1) 0;
+  border: 0;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: var(--t-xs);
+  font-weight: 800;
+}
+
+/* El ícono va dentro de una pastilla que se colorea cuando la pestaña está activa. */
+.nav__icono {
+  display: grid;
+  place-items: center;
+  width: 48px;          /* caben 5 pestañas en un teléfono de 360px */
+  height: 32px;
+  border-radius: var(--r-pastilla);
+  transition: background 250ms;
+}
+
+.nav__icono svg {
+  width: 24px;
+  height: 24px;
+}
+
+.nav__boton[aria-current="page"] {
+  color: var(--lila-tinta);
+}
+
+.nav__boton[aria-current="page"] .nav__icono {
+  background: var(--lila-claro);
+}
+
+/* Al activarse, el ícono da un saltito. La animación arranca sola cuando el selector empieza a aplicar. */
+.nav__boton[aria-current="page"] svg {
+  animation: saltito 400ms var(--rebote);
+}
+
+
+/* ==========================================================================
+   13. AVISO FLOTANTE Y CORAZONES
+   ========================================================================== */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--alto-nav) + env(safe-area-inset-bottom) + var(--e-4));
+  z-index: 20;
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--r-pastilla);
+  background: var(--tinta);
+  color: #ffffff;
+  font-size: var(--t-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--sombra);
+  transform: translate(-50%, 16px) scale(0.9);   /* posición escondida: abajito y chiquito */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms, transform 350ms var(--rebote);
+}
+
+.aviso[data-visible="true"] {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* Capa que cubre la pantalla, invisible al dedo, donde nacen los corazones. */
+.corazones {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+/* Cada corazón es un <span> recortado con forma de corazón (mask) y pintado con background.
+   Así podemos cambiarle el color solo con CSS. */
+.corazon {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;   /* centra el corazón en el punto (left, top) */
+  background: var(--cielo);
+  --forma: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--forma) center / contain no-repeat;
+  mask: var(--forma) center / contain no-repeat;
+  animation: volar 900ms var(--suave) both;   /* both: respeta el estado inicial durante el retraso */
+}
+
+.corazon[data-quien="copiloto"] {
+  background: var(--rosa);
+}
+
+
+/* ==========================================================================
+   14. ANIMACIONES Y ACCESIBILIDAD
+   ========================================================================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; transform: scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes saltito {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes mecer {
+  from { transform: translateX(-10px); }
+  to   { transform: translateX(14px); }
+}
+
+@keyframes rebotar {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-0.9px); }
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes humo {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0.85; }
+  100% { transform: translateY(-20px) scale(1.6); opacity: 0; }
+}
+
+/* Halo que late alrededor del evento "ahora" */
+@keyframes latir {
+  0%   { box-shadow: 0 0 0 0 rgb(255 224 138 / 0.9); }
+  100% { box-shadow: 0 0 0 10px rgb(255 224 138 / 0); }
+}
+
+/* El corazón sale del checkbox hacia una dirección al azar (--dx, --dy, --giro los pone app.js). */
+@keyframes volar {
+  from {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--giro)) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* "Reducir movimiento" activado en el teléfono: sin animaciones ni transiciones. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   15. NOTITAS Y SORPRESAS
+   ========================================================================== */
+:root {
+  /* Ícono de regalo como imagen, para usarlo de "molde" (mask) y pintarlo del color que queramos. */
+  --icono-regalo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 11h15v8a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z'/%3E%3Crect x='3' y='7' width='18' height='4' rx='1.5'/%3E%3Cpath d='M12 7v14'/%3E%3Cpath d='M12 7C10.5 4 7 3.6 7 5.8 7 7 10 7 12 7zM12 7c1.5-3 5-3.4 5-1.2C17 7 14 7 12 7z'/%3E%3C/svg%3E");
+}
+
+/* --- Tarjeta "Te llegó una notita" (solo Mar) --- */
+.notita-nueva {
+  display: grid;
+  grid-template-columns: auto 1fr;   /* sobre | texto */
+  align-items: center;
+  gap: var(--e-3) var(--e-4);
+  background: var(--rosa-claro);
+}
+
+.notita-nueva .boton {
+  grid-column: 1 / -1;               /* el botón ocupa las dos columnas, abajo */
+}
+
+.notita-nueva__sobre {
+  width: 64px;
+  height: 48px;
+  overflow: visible;
+  transform-origin: 50% 100%;        /* se mece desde abajo, como si estuviera parado */
+  animation: sacudir 3s ease-in-out infinite;   /* es un aviso: aquí sí vale la pena moverse solo */
+}
+
+.sobre__cuerpo { fill: var(--papel); stroke: var(--rosa); stroke-width: 2.5; }
+.sobre__solapa { fill: none; stroke: var(--rosa); stroke-width: 2.5; stroke-linejoin: round; }
+.sobre__sello  { fill: var(--rosa-tinta); }
+
+.notita-nueva__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-md);
+  line-height: 1.2;
+}
+
+.notita-nueva__detalle {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+/* --- Botón de notita dentro de cada parada --- */
+.evento__nota {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+  min-height: 28px;
+  padding: 0 var(--e-2);
+  border: 0;
+  border-radius: var(--r-pastilla);
+  background: var(--rosa-claro);
+  color: var(--rosa-tinta);
+  font-size: var(--t-xs);
+  font-weight: 800;
+}
+
+.evento__nota svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+/* Aún no llega su hora: gris y no se puede tocar (disabled) */
+.evento__nota:disabled {
+  background: var(--lavanda);
+  color: var(--tinta-suave);
+  cursor: default;
+}
+
+/* Abierta pero sin leer: un puntito rosa, como las notificaciones */
+.evento__nota[data-estado="nueva"]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rosa-tinta);
+}
+
+/* --- Sorpresas en el itinerario --- */
+/* Mar ve "Sorpresa" en rosa; tú ves la actividad real. Los dos con un regalito antes. */
+.evento[data-sorpresa] .evento__actividad {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e-1);
+}
+
+.evento[data-sorpresa] .evento__actividad::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--rosa-tinta);
+  /* mask: usa la forma del ícono como molde; lo que se ve es el background con esa forma */
+  -webkit-mask: var(--icono-regalo) center / contain no-repeat;
+  mask: var(--icono-regalo) center / contain no-repeat;
+}
+
+.evento[data-sorpresa="oculta"] .evento__actividad {
+  color: var(--rosa-tinta);
+  font-weight: 800;
+}
+
+/* --- Próxima parada cuando es sorpresa (vista de Mar) --- */
+.proxima__regalo {
+  display: none;
+}
+
+.proxima[data-sorpresa="oculta"] {
+  background: var(--rosa-claro);
+}
+
+.proxima[data-sorpresa="oculta"] .proxima__icono {
+  background: var(--rosa);
+}
+
+.proxima[data-sorpresa="oculta"] .proxima__pin {
+  display: none;
+}
+
+.proxima[data-sorpresa="oculta"] .proxima__regalo {
+  display: block;
+  animation: sacudir 3s ease-in-out infinite;
+}
+
+.proxima[data-sorpresa="oculta"] .proxima__titulo {
+  color: var(--rosa-tinta);
+}
+
+
+/* ==========================================================================
+   16. PLAYLIST
+   ========================================================================== */
+.playlist {
+  display: grid;
+  grid-template-columns: auto 1fr auto;   /* disco | texto | botón */
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-4);
+}
+
+/* El disco gira despacito, como en un tocadiscos. */
+.playlist__disco {
+  width: 52px;
+  height: 52px;
+  animation: girar 6s linear infinite;
+}
+
+.disco__vinil   { fill: var(--tinta); }
+.disco__surco   { fill: none; stroke: #4a4670; stroke-width: 1; }
+.disco__brillo  { fill: none; stroke: #ffffff; stroke-opacity: 0.45; stroke-width: 2; stroke-linecap: round; }  /* sin este brillo no se notaría que gira */
+.disco__etiqueta { fill: var(--rosa); }
+.disco__hoyo    { fill: var(--papel); }
+
+.playlist__titulo {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--tinta-suave);
+}
+
+.playlist__nombre {
+  font-family: var(--fuente-display);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.playlist__enlace {
+  display: inline-grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 var(--e-4);
+  border-radius: var(--r-pastilla);
+  background: var(--menta);
+  color: var(--tinta);
+  font-size: var(--t-sm);
+  font-weight: 800;
+  text-decoration: none;   /* un <a> viene subrayado por defecto */
+  white-space: nowrap;
+  transition: transform 150ms var(--rebote);
+}
+
+.playlist__enlace:active {
+  transform: scale(0.95);
+}
+
+/* Sin playlist: Mar no ve la tarjeta; tú la ves con el disco quieto y un aviso de dónde agregarla. */
+body[data-rol="copiloto"] .playlist[data-vacia="true"] {
+  display: none;
+}
+
+.playlist[data-vacia="true"] .playlist__disco {
+  animation: none;
+  opacity: 0.5;
+}
+
+
+/* ==========================================================================
+   17. ÁLBUM
+   ========================================================================== */
+.ayuda {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.album {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.album__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.album__cuando {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.album__fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* tres fotos por renglón, del mismo ancho */
+  gap: var(--e-2);
+  margin-top: var(--e-3);
+}
+
+/* aspect-ratio: 1 = siempre cuadradas, sin importar la foto original */
+.foto,
+.album__agregar {
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+
+.foto {
+  position: relative;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--lavanda);
+}
+
+.foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* llena el cuadro recortando lo que sobra, sin deformar */
+}
+
+/* Puntito de quién la subió: azul tú, rosa Mar */
+.foto::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cielo);
+  box-shadow: 0 0 0 2px var(--papel);
+}
+
+.foto[data-quien="copiloto"]::after {
+  background: var(--rosa);
+}
+
+.foto--nueva {
+  animation: aparecer 500ms var(--rebote);
+}
+
+.album__agregar {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border: 2px dashed var(--lila);
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  transition: transform 150ms var(--rebote);
+}
+
+.album__agregar:active {
+  transform: scale(0.94);
+}
+
+.album__agregar svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+
+/* ==========================================================================
+   18. PLAN Y EDITOR (solo piloto)
+   ========================================================================== */
+.itinerario__cabecera,
+.plan-paradas__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+/* Botón con pinta de enlace */
+.enlace {
+  padding: var(--e-1) var(--e-2);
+  margin-right: calc(var(--e-2) * -1);
+  border: 0;
+  background: none;
+  color: var(--lila-tinta);
+  font-size: var(--t-sm);
+  font-weight: 800;
+}
+
+.tarjeta__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-md);
+  line-height: 1.2;
+}
+
+/* Un formulario justo debajo del título de su tarjeta necesita aire. */
+.tarjeta__titulo + .form-apilado {
+  margin-top: var(--e-4);
+}
+
+.recorrer {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.recorrer__botones {
+  display: flex;
+  flex-wrap: wrap;        /* si no caben en un renglón, bajan */
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+}
+
+.pastilla {
+  min-height: 40px;
+  padding: 0 var(--e-3);
+  border: 2px solid var(--durazno);   /* más tarde = durazno */
+  border-radius: var(--r-pastilla);
+  background: var(--papel);
+  font-size: var(--t-sm);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: transform 150ms var(--rebote), background 150ms;
+}
+
+/* [data-minutos^="-"] = el atributo EMPIEZA con "-": los botones de "más temprano" van en menta. */
+.pastilla[data-minutos^="-"] {
+  border-color: var(--menta);
+}
+
+.pastilla:active {
+  transform: scale(0.92);
+  background: var(--lila-claro);
+}
+
+.plan-paradas {
+  display: grid;
+  gap: var(--e-3);
+}
+
+.plan-dias {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.plan-dia__nombre {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0 0 var(--e-2) var(--e-2);
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--tinta-suave);
+}
+
+/* Puntito del color del día antes del nombre */
+.plan-dia__nombre::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--durazno);
+}
+
+.plan-dia[data-dia="1"] .plan-dia__nombre::before { background: var(--menta); }
+.plan-dia[data-dia="2"] .plan-dia__nombre::before { background: var(--lila); }
+
+.plan-lista {
+  padding: var(--e-1) var(--e-4);
+}
+
+.plan-lista li + li {
+  border-top: 2px dotted var(--borde);
+}
+
+.plan-parada {
+  display: grid;
+  grid-template-columns: 4.75rem 1fr auto auto;   /* hora | actividad | íconos | flecha */
+  align-items: center;
+  gap: var(--e-2);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--e-2) 0;
+  border: 0;
+  background: none;
+  text-align: left;   /* los botones centran el texto por defecto */
+}
+
+.plan-parada__hora {
+  font-size: var(--t-sm);
+  font-weight: 700;
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.plan-parada__actividad {
+  font-weight: 600;
+}
+
+.plan-parada[data-pasada="true"] .plan-parada__actividad {
+  color: var(--tinta-suave);
+}
+
+.plan-parada__iconos {
+  display: flex;
+  gap: var(--e-1);
+  color: var(--rosa-tinta);
+}
+
+.plan-parada__iconos > span {
+  display: grid;
+}
+
+.plan-parada__iconos svg,
+.plan-parada__flecha {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.plan-parada__flecha {
+  color: var(--tinta-suave);
+}
+
+/* Paradas que se acaban de mover: destellan en amarillo para que veas cuáles cambiaron. */
+.plan-parada--movida {
+  animation: resaltar 1.4s ease-out;
+  border-radius: 12px;
+}
+
+/* --- Formularios del editor --- */
+.form-apilado {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.campo-doble {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;   /* día un poco más ancho que la hora */
+  gap: var(--e-3);
+}
+
+/* Select con flechita propia (appearance:none quita la nativa, que se ve distinta en cada teléfono) */
+.campo__select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23625e85' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 18px;
+}
+
+/* iPhone centra la hora dentro del input; la alineamos a la izquierda como los demás. */
+.campo__input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.campo__area {
+  min-height: 96px;
+  resize: vertical;    /* solo se puede estirar hacia abajo */
+  line-height: 1.5;
+}
+
+/* --- Interruptor (switch) ---
+   La bolita es un degradado circular de fondo; al marcarlo, movemos el fondo de izquierda a derecha.
+   Así no dependemos de ::after en un <input>, que no todos los navegadores dibujan. */
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-control);
+  background: var(--rosa-claro);
+  cursor: pointer;
+}
+
+.interruptor__input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 50px;
+  height: 30px;
+  margin: 0;
+  border-radius: var(--r-pastilla);
+  background-color: #d9d2f2;
+  background-image: radial-gradient(circle, #ffffff 0 10px, transparent 10.5px);
+  background-size: 30px 30px;
+  background-repeat: no-repeat;
+  background-position: left center;
+  cursor: pointer;
+  transition: background-position 300ms var(--rebote), background-color 200ms;
+}
+
+.interruptor__input:checked {
+  background-color: var(--rosa-tinta);
+  background-position: right center;
+}
+
+.interruptor__texto {
+  display: grid;
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.interruptor__texto strong {
+  font-size: var(--t-base);
+  font-weight: 800;
+  color: var(--tinta);
+}
+
+
+/* ==========================================================================
+   19. HOJAS (DIÁLOGOS QUE SUBEN DESDE ABAJO)
+   ========================================================================== */
+.hoja {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92dvh;
+  margin: auto auto 0;            /* auto arriba = se pega abajo; auto a los lados = centrada */
+  padding: 0;                     /* el padding va en .hoja__contenido (ver app.js: tocar afuera cierra) */
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 -10px 40px rgb(45 42 74 / 0.18);
+  overflow-y: auto;               /* si el contenido es largo, la hoja hace scroll por dentro */
+}
+
+.hoja[open] {
+  animation: subir 380ms var(--suave);
+}
+
+/* ::backdrop = la capa oscura detrás del diálogo abierto */
+.hoja::backdrop {
+  background: rgb(45 42 74 / 0.35);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+.hoja__contenido {
+  padding: var(--e-5) var(--margen) calc(var(--e-5) + env(safe-area-inset-bottom));
+}
+
+/* La rayita de arriba, como las hojas de iOS/Android */
+.hoja__contenido::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: calc(var(--e-2) * -1) auto var(--e-4);
+  border-radius: var(--r-pastilla);
+  background: var(--borde);
+}
+
+.hoja__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-lg);
+  line-height: 1.2;
+}
+
+.hoja__acciones {
+  display: grid;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+}
+
+.hoja__acciones--fila {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* --- Variantes de botón --- */
+.boton--secundario,
+.boton--secundario:active {
+  background: var(--papel);
+  box-shadow: inset 0 0 0 2px var(--borde);
+}
+
+.boton--peligro,
+.boton--peligro:active {
+  background: var(--rosa-claro);
+  color: var(--rosa-tinta);
+  box-shadow: none;
+}
+
+/* Segundo toque para confirmar el borrado */
+.boton--peligro[data-confirmar="si"] {
+  background: var(--rosa-tinta);
+  color: #ffffff;
+}
+
+.boton--rosa {
+  background: var(--rosa);
+  box-shadow: 0 4px 0 #e57aa6;
+}
+
+.boton--rosa:active {
+  box-shadow: 0 1px 0 #e57aa6;
+}
+
+/* --- La carta --- */
+.hoja--carta {
+  background: #fffaf3;   /* papel tantito cálido */
+}
+
+.carta {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-3);
+  text-align: center;
+}
+
+.carta__sello {
+  width: 44px;
+  height: 44px;
+  fill: var(--rosa);
+  animation: latido 1.6s ease-in-out infinite;
+}
+
+.carta__para {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-lg);
+}
+
+.carta__texto {
+  max-width: 34ch;            /* renglones cortos se leen mejor (ch = ancho de un carácter) */
+  font-size: 1.125rem;
+  line-height: 1.7;
+  white-space: pre-line;      /* respeta los saltos de línea que escribiste */
+}
+
+.carta__firma {
+  font-weight: 800;
+  color: var(--rosa-tinta);
+}
+
+.carta__parada {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.carta .boton {
+  margin-top: var(--e-3);
+}
+
+/* --- Visor de foto --- */
+.visor__img {
+  display: block;
+  width: 100%;
+  max-height: 62dvh;
+  object-fit: contain;        /* la foto completa, sin recortar */
+  border-radius: 18px;
+  background: var(--lavanda);
+}
+
+.visor__pie {
+  margin-top: var(--e-3);
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+.hoja--foto .hoja__acciones {
+  margin-top: var(--e-4);
+}
+
+/* --- Animaciones nuevas --- */
+@keyframes subir {
+  from { transform: translateY(100%); }
+  to   { transform: none; }
+}
+
+@keyframes sacudir {
+  0%, 78%, 100% { transform: rotate(0); }
+  82% { transform: rotate(-9deg); }
+  86% { transform: rotate(8deg); }
+  90% { transform: rotate(-5deg); }
+  94% { transform: rotate(3deg); }
+}
+
+@keyframes latido {
+  0%, 100% { transform: scale(1); }
+  15%      { transform: scale(1.15); }
+  30%      { transform: scale(1); }
+  45%      { transform: scale(1.08); }
+}
+
+@keyframes resaltar {
+  from { background: var(--mantequilla); }
+  to   { background: transparent; }
+}
+
+
+/* ==========================================================================
+   20. VERSIÓN FINAL
+   Arranque, inicio de sesión, cuenta regresiva, pistas, sobres y listas.
+   ========================================================================== */
+:root {
+  --icono-candado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2.5'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E");
+}
+
+/* --- Fases del viaje ---
+   data-cuando="antes": solo en la cuenta regresiva. data-cuando="viaje": solo durante y después. */
+body:not([data-fase="antes"]) [data-cuando="antes"],
+body[data-fase="antes"] [data-cuando="viaje"] {
+  display: none !important;
+}
+
+/* --- Pantalla de arranque --- */
+.arranque {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--e-3);
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.arranque__corazon,
+.login__corazon {
+  width: 48px;
+  height: 48px;
+  fill: var(--rosa);
+  animation: latido 1.6s ease-in-out infinite;
+}
+
+/* --- Iniciar sesión --- */
+.login {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--e-3);
+  max-width: 420px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + var(--e-6)) var(--margen) var(--e-6);
+  text-align: center;
+}
+
+.login .tarjeta {
+  width: 100%;
+  text-align: left;
+}
+
+.login__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-xl);
+}
+
+.login__error {
+  color: var(--rosa-tinta);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+/* --- Encabezado con botón de cuenta --- */
+.encabezado__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--e-3);
+  justify-self: stretch;   /* el encabezado alinea todo a la izquierda; esta fila sí ocupa el ancho */
+}
+
+.encabezado__viaje {
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.cuenta {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--papel);
+  box-shadow: var(--sombra);
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-md);
+  color: var(--lila-tinta);
+}
+
+body[data-rol="copiloto"] .cuenta {
+  color: var(--rosa-tinta);
+}
+
+/* --- Cuenta regresiva --- */
+.cuenta-regresiva {
+  display: grid;
+  gap: var(--e-4);
+  background: linear-gradient(160deg, var(--papel) 45%, var(--rosa-claro));
+}
+
+.cuenta-regresiva__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-md);
+  line-height: 1.25;
+}
+
+.fichas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);   /* días, horas, minutos, segundos */
+  gap: var(--e-2);
+}
+
+.ficha {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: var(--e-3) 0 var(--e-2);
+  border-radius: 18px;
+  background: var(--lila-claro);
+  overflow: hidden;        /* el número que "cae" no se ve fuera de su ficha */
+}
+
+.ficha:first-child {
+  background: var(--rosa);  /* los días, en el color de Mar */
+}
+
+.ficha__numero {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ficha__unidad {
+  font-size: var(--t-xs);
+  font-weight: 800;
+  color: var(--tinta-suave);
+}
+
+.ficha:first-child .ficha__unidad {
+  color: var(--tinta);
+}
+
+/* Cada número nuevo cae desde arriba con un rebotito. */
+.ficha__numero--cambio {
+  animation: caer 380ms var(--rebote);
+}
+
+.cuenta-regresiva__clima {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+/* --- Pista de la semana --- */
+.pista {
+  display: grid;
+  gap: var(--e-3);
+  background: var(--mantequilla-claro);
+}
+
+.pista__cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.pista__icono {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--mantequilla);
+}
+
+.pista__icono svg {
+  width: 24px;
+  height: 24px;
+  fill: var(--papel);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.pista__titulo {
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--mantequilla-tinta);
+}
+
+.pista__fecha {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.pista__nueva {
+  margin-left: auto;
+  padding: 2px var(--e-2);
+  border-radius: var(--r-pastilla);
+  background: var(--rosa);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  animation: saltito 1.2s var(--rebote) 3;   /* salta 3 veces y se queda quieta */
+}
+
+.pista__texto {
+  font-family: var(--fuente-display);
+  font-weight: 500;
+  font-size: var(--t-md);
+  line-height: 1.35;
+}
+
+.pista__siguiente {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.pista__todas summary {
+  cursor: pointer;
+  list-style: none;             /* quita el triangulito nativo */
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--lila-tinta);
+}
+
+.pista__todas summary::-webkit-details-marker {
+  display: none;                /* el triangulito en Safari */
+}
+
+.lista-pistas {
+  display: grid;
+  gap: var(--e-2);
+  margin-top: var(--e-3);
+}
+
+.pista-item {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: baseline;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border-radius: 14px;
+  background: var(--papel);
+}
+
+.pista-item[data-abierta="false"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--mantequilla);
+}
+
+.pista-item__fecha {
+  font-size: var(--t-xs);
+  font-weight: 800;
+  color: var(--rosa-tinta);
+  white-space: nowrap;
+}
+
+.pista-item__texto {
+  font-size: var(--t-sm);
+}
+
+.pista-item[data-abierta="false"] .pista-item__texto {
+  color: var(--tinta-suave);
+}
+
+/* --- Resumen de preparativos --- */
+.resumen {
+  display: grid;
+  gap: var(--e-3);
+}
+
+.resumen__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+
+.resumen__sigue {
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+/* --- Banderitas de la cuenta regresiva --- */
+.banderita--pista .banderita__punto {
+  fill: var(--papel);
+  stroke: var(--rosa);
+  stroke-width: 2.5;
+  transform: scale(0.8);
+}
+
+.banderita--pista[data-abierta="true"] .banderita__punto {
+  fill: var(--rosa);
+  stroke: #ffffff;
+}
+
+.banderita--extremo .banderita__punto {
+  display: none;
+}
+
+/* La etiqueta del final va abajo del camino para no taparse con la cabaña. */
+.banderita--extremo[data-extremo="fin"] .banderita__texto {
+  transform: translateY(32px);
+}
+
+/* --- Itinerario: enlace "Cómo llegar" de la próxima parada --- */
+.enlace-mapa {
+  display: inline-block;
+  margin-top: var(--e-1);
+  font-size: var(--t-sm);
+  font-weight: 800;
+  color: var(--cielo-tinta);
+}
+
+/* --- Rubros del gasto: radios con pinta de pastilla --- */
+.rubros {
+  min-width: 0;            /* un fieldset no se encoge por defecto; esto deja que el carrusel funcione */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rubros legend {
+  padding: 0;
+  margin-bottom: var(--e-2);
+}
+
+label.atajo {
+  position: relative;   /* el radio escondido (.sr-only, absoluto) se queda dentro de su pastilla y no ensancha la página */
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+/* :has() = "la pastilla que TIENE adentro un radio marcado" */
+.atajo:has(input:checked) {
+  border-color: var(--lila);
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+}
+
+.atajo[data-color="cielo"]:has(input:checked)   { border-color: var(--cielo);   background: var(--cielo-claro-2); color: var(--cielo-tinta); }
+.atajo[data-color="menta"]:has(input:checked)   { border-color: var(--menta);   background: var(--menta-claro);   color: var(--menta-tinta); }
+.atajo[data-color="rosa"]:has(input:checked)    { border-color: var(--rosa);    background: var(--rosa-claro);    color: var(--rosa-tinta); }
+.atajo[data-color="durazno"]:has(input:checked) { border-color: var(--durazno); background: var(--durazno-claro); color: var(--durazno-tinta); }
+
+.atajo:has(input:focus-visible) {
+  outline: 3px solid var(--lila-tinta);
+  outline-offset: 2px;
+}
+
+/* --- Sobres de efectivo --- */
+.sobres {
+  display: grid;
+  gap: var(--e-3);
+}
+
+/* Cada sobre define sus 3 tonos en variables; todo lo de adentro las usa. */
+.sobre                       { --tono: var(--lila);    --tono-claro: var(--lila-claro);     --tono-tinta: var(--lila-tinta); }
+.sobre[data-color="cielo"]   { --tono: var(--cielo);   --tono-claro: var(--cielo-claro-2);  --tono-tinta: var(--cielo-tinta); }
+.sobre[data-color="menta"]   { --tono: var(--menta);   --tono-claro: var(--menta-claro);    --tono-tinta: var(--menta-tinta); }
+.sobre[data-color="rosa"]    { --tono: var(--rosa);    --tono-claro: var(--rosa-claro);     --tono-tinta: var(--rosa-tinta); }
+.sobre[data-color="durazno"] { --tono: var(--durazno); --tono-claro: var(--durazno-claro);  --tono-tinta: var(--durazno-tinta); }
+
+.sobre {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-4) var(--e-5);
+}
+
+.sobre__cabecera {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--e-3);
+}
+
+.sobre__icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tono-claro);
+  color: var(--tono-tinta);
+}
+
+.sobre__icono svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sobre__nombre {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sobre__planeado {
+  font-size: var(--t-sm);
+  color: var(--tinta-suave);
+}
+
+.sobre__queda {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  color: var(--tono-tinta);
+  text-align: right;
+}
+
+.sobre[data-excedido="true"] .sobre__queda {
+  color: var(--durazno-tinta);
+}
+
+.barra--sobre .barra__relleno {
+  background: var(--tono);
+}
+
+.sobre__rubros {
+  display: grid;
+  gap: var(--e-1);
+}
+
+.rubro-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--e-3);
+  font-size: var(--t-sm);
+}
+
+.rubro-fila__cifra {
+  color: var(--tinta-suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sobre__consejo {
+  padding-top: var(--e-2);
+  border-top: 2px dotted var(--borde);
+  font-size: var(--t-xs);
+  line-height: 1.45;
+  color: var(--tinta-suave);
+}
+
+/* --- Listas de preparativos --- */
+.grupos {
+  display: grid;
+  gap: var(--e-4);
+}
+
+.grupo {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-4) var(--e-5);
+}
+
+.grupo__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--e-3);
+}
+
+.grupo__titulo {
+  font-family: var(--fuente-display);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.grupo__cuando {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.grupo__cuenta {
+  flex: none;
+  padding: 2px var(--e-2);
+  border-radius: var(--r-pastilla);
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+  font-size: var(--t-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grupo completo: la cuentita se pone menta. */
+.grupo[data-completo="true"] .grupo__cuenta {
+  background: var(--menta-claro);
+  color: var(--menta-tinta);
+}
+
+.grupo .form-tarea {
+  margin-top: var(--e-1);
+}
+
+.grupo .form-tarea .campo__input {
+  min-height: 44px;
+  padding-block: var(--e-2);
+}
+
+.boton--suave,
+.boton--suave:active {
+  min-height: 44px;
+  background: var(--lila-claro);
+  color: var(--lila-tinta);
+  box-shadow: none;
+}
+
+.tarea__candado {
+  display: grid;
+  color: var(--lila-tinta);
+}
+
+.tarea__borrar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: calc(var(--e-2) * -1);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #b3aecb;
+}
+
+.tarea__borrar svg,
+.tarea__candado svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Quitar en dos toques: el primer toque pinta el botón de rosa fuerte. */
+.tarea__borrar[data-confirmar="si"],
+.gasto__borrar[data-confirmar="si"] {
+  background: var(--rosa-tinta);
+  color: #ffffff;
+}
+
+/* --- Hoja de cuenta --- */
+.enlace-copiable {
+  padding: var(--e-3);
+  border-radius: 12px;
+  background: var(--lavanda);
+  font-size: var(--t-sm);
+  word-break: break-all;    /* el enlace largo se parte donde sea */
+  user-select: all;         /* un toque selecciona todo el enlace */
+}
+
+@keyframes caer {
+  from { transform: translateY(-70%); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}

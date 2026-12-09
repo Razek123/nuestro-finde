@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- viewport-fit=cover: usa toda la pantalla; el CSS respeta el notch con env(safe-area-inset-*). -->
+
+  <meta name="theme-color" content="#eaf3ff">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Nuestro viaje de aniversario: itinerario, cuenta regresiva, listas y fotos.">
+
+  <!-- PWA: el manifiesto dice el nombre, los íconos y que se abra como app (sin barra del navegador). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <!-- iPhone usa su propio ícono y estas etiquetas al "Agregar a pantalla de inicio". -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Nuestro finde">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <title>Nuestro finde</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- type="module": permite import/export entre archivos y se ejecuta cuando ya se leyó todo el HTML. -->
+  <script type="module" src="js/app.js"></script>
+</head>
+
+<!-- data-rol: "piloto" (tú) o "copiloto" (Mar). data-fase: "antes", "durante" o "despues" del viaje.
+     El CSS esconde o muestra secciones según estos dos atributos. -->
+<body data-rol="piloto" data-fase="antes">
+
+  <!-- ================= PANTALLA DE ARRANQUE ================= -->
+  <div class="arranque" id="arranque" role="status">
+    <svg class="arranque__corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+    <p>Arrancando el carrito…</p>
+  </div>
+
+  <!-- ================= INICIAR SESIÓN (solo con Firebase) ================= -->
+  <section class="login" id="login" aria-labelledby="titulo-login" hidden>
+    <svg class="login__corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+    <h1 class="login__titulo" id="titulo-login">Nuestro finde</h1>
+    <p class="ayuda">Entra con tu correo y tu contraseña.</p>
+    <form class="tarjeta form-apilado" id="form-login">
+      <div class="campo">
+        <label class="campo__label" for="login-correo">Correo</label>
+        <!-- autocomplete="username"/"current-password": el teléfono ofrece guardar y autollenar la contraseña. -->
+        <input class="campo__input" id="login-correo" name="correo" type="email" autocomplete="username" required>
+      </div>
+      <div class="campo">
+        <label class="campo__label" for="login-clave">Contraseña</label>
+        <input class="campo__input" id="login-clave" name="clave" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="login__error" id="login-error" role="alert" hidden></p>
+      <button class="boton" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <div class="app" id="app" hidden>
+
+    <!-- Interruptor de prueba: solo en modo local y en tu teléfono, para ver la app como la ve Mar. -->
+    <div class="demo" id="demo" role="group" aria-label="Ver la app como" hidden>
+      <span class="demo__texto">Ver como</span>
+      <button class="demo__boton" type="button" data-rol="piloto" aria-pressed="true">Yo</button>
+      <button class="demo__boton" type="button" data-rol="copiloto" aria-pressed="false">Mar</button>
+    </div>
+
+    <!-- ================= ENCABEZADO ================= -->
+    <header class="encabezado">
+      <div class="encabezado__fila">
+        <div>
+          <h1 class="encabezado__saludo" id="saludo">Hola</h1>
+          <p class="encabezado__viaje" id="titulo-viaje"></p>
+        </div>
+        <!-- Botón redondo con tu inicial: abre la hoja de cuenta y ajustes. -->
+        <button class="cuenta" id="boton-cuenta" type="button" aria-label="Cuenta y ajustes"></button>
+      </div>
+      <p class="encabezado__cuenta" id="cuenta-regresiva">…</p>
+    </header>
+
+    <main class="vistas">
+
+      <!-- ================= VISTA: VIAJE ================= -->
+      <section class="vista" id="vista-viaje" data-vista="viaje" aria-labelledby="titulo-vista-viaje">
+        <h2 class="sr-only" id="titulo-vista-viaje">Nuestro viaje</h2>
+
+        <!-- Notita nueva (solo Mar, durante el viaje) -->
+        <section class="tarjeta notita-nueva" id="notita-nueva" data-solo="copiloto" aria-labelledby="titulo-notita-nueva" hidden>
+          <svg class="notita-nueva__sobre" viewBox="0 0 64 48" aria-hidden="true">
+            <rect class="sobre__cuerpo" x="2" y="6" width="60" height="40" rx="6"/>
+            <path class="sobre__solapa" d="M5 9 L32 30 L59 9"/>
+            <path class="sobre__sello" d="M32 37 C 23 31 25 22 32 26.5 C 39 22 41 31 32 37 Z"/>
+          </svg>
+          <div>
+            <h3 class="notita-nueva__titulo" id="titulo-notita-nueva">Te llegó una notita</h3>
+            <p class="notita-nueva__detalle" id="notita-nueva-detalle"></p>
+          </div>
+          <button class="boton boton--rosa" type="button" id="boton-abrir-notita">Abrirla</button>
+        </section>
+
+        <!-- ---------- Cuenta regresiva (antes del viaje) ----------
+             data-cuando="antes": el CSS la esconde cuando el viaje ya empezó. -->
+        <section class="tarjeta cuenta-regresiva" data-cuando="antes" aria-labelledby="titulo-cuenta">
+          <h3 class="cuenta-regresiva__titulo" id="titulo-cuenta">Nos vamos</h3>
+          <!-- role="timer": un reloj. aria-live="off" evita que el lector de pantalla lo lea cada segundo. -->
+          <div class="fichas" id="fichas" role="timer" aria-live="off">
+            <div class="ficha"><span class="ficha__numero" data-unidad="dias">0</span><span class="ficha__unidad">días</span></div>
+            <div class="ficha"><span class="ficha__numero" data-unidad="horas">0</span><span class="ficha__unidad">horas</span></div>
+            <div class="ficha"><span class="ficha__numero" data-unidad="minutos">0</span><span class="ficha__unidad">min</span></div>
+            <div class="ficha"><span class="ficha__numero" data-unidad="segundos">0</span><span class="ficha__unidad">seg</span></div>
+          </div>
+          <p class="cuenta-regresiva__clima" id="clima"></p>
+        </section>
+
+        <!-- ---------- Pista de la semana (antes del viaje) ---------- -->
+        <section class="tarjeta pista" id="pista" data-cuando="antes" aria-labelledby="titulo-pista">
+          <div class="pista__cabecera">
+            <span class="pista__icono" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+            </span>
+            <div>
+              <h3 class="pista__titulo" id="titulo-pista">Pista de la semana</h3>
+              <p class="pista__fecha" id="pista-fecha"></p>
+            </div>
+            <span class="pista__nueva" id="pista-nueva" hidden>Nueva</span>
+          </div>
+          <p class="pista__texto" id="pista-texto"></p>
+          <p class="pista__siguiente" id="pista-siguiente"></p>
+          <!-- <details>: un bloque que se abre y se cierra sin JavaScript. -->
+          <details class="pista__todas">
+            <summary>Ver todas las pistas</summary>
+            <ol class="lista-pistas" id="lista-pistas" role="list"></ol>
+          </details>
+        </section>
+
+        <!-- ---------- Tanque del presupuesto (solo piloto) ---------- -->
+        <section class="tarjeta tanque" id="tanque" data-solo="piloto" data-estado="normal" aria-labelledby="tanque-etiqueta">
+          <svg class="medidor" viewBox="0 0 200 118" aria-hidden="true">
+            <path class="medidor__pista" d="M 24 100 A 76 76 0 0 1 176 100" pathLength="100"/>
+            <path class="medidor__relleno" id="medidor-relleno" d="M 24 100 A 76 76 0 0 1 176 100" pathLength="100"/>
+            <text class="medidor__marca" x="24" y="117" text-anchor="middle">Vacío</text>
+            <text class="medidor__marca" x="176" y="117" text-anchor="middle">Lleno</text>
+            <g class="medidor__aguja" id="medidor-aguja">
+              <line x1="100" y1="100" x2="100" y2="40"/>
+              <circle cx="100" cy="100" r="9"/>
+              <circle class="medidor__centro" cx="100" cy="100" r="3.5"/>
+            </g>
+          </svg>
+          <div class="tanque__cifras">
+            <p class="tanque__etiqueta" id="tanque-etiqueta">Nos quedan</p>
+            <p class="tanque__saldo" id="saldo-restante">$0</p>
+            <p class="tanque__detalle"><span id="total-gastado">$0</span> gastados de <span id="presupuesto-total">$0</span></p>
+          </div>
+        </section>
+
+        <!-- ---------- La carretera ----------
+             Antes del viaje: el camino es la cuenta regresiva (del 8 de diciembre al 15 de enero) y los
+             corazones son las pistas. Durante el viaje: el camino es el itinerario y las banderitas son los días. -->
+        <section class="tarjeta escena" aria-labelledby="titulo-escena">
+          <h3 class="sr-only" id="titulo-escena">El camino</h3>
+          <svg class="escena__svg" id="escena" viewBox="0 0 360 230" role="img" aria-label="Mapa del camino">
+            <defs>
+              <linearGradient id="degradado-cielo" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#cfe6ff"/>
+                <stop offset="0.65" stop-color="#ffe4ee"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="230" fill="url(#degradado-cielo)"/>
+            <circle class="sol__halo" cx="70" cy="56" r="30"/>
+            <circle class="sol__disco" cx="70" cy="56" r="18"/>
+            <g class="nube nube--1">
+              <circle cx="190" cy="44" r="12"/><circle cx="205" cy="38" r="15"/><circle cx="222" cy="45" r="11"/>
+              <rect x="186" y="44" width="40" height="12" rx="6"/>
+            </g>
+            <g class="nube nube--2">
+              <circle cx="292" cy="74" r="9"/><circle cx="304" cy="68" r="12"/><circle cx="317" cy="75" r="8"/>
+              <rect x="288" y="74" width="32" height="9" rx="4.5"/>
+            </g>
+            <path class="colina colina--atras" d="M0 138 Q 90 92 180 120 T 360 96 V 230 H 0 Z"/>
+            <path class="colina colina--frente" d="M0 172 Q 110 138 210 160 T 360 140 V 230 H 0 Z"/>
+            <!-- Pinos: Real del Monte y El Chico están llenos de bosque -->
+            <g class="pino"><rect x="38" y="152" width="3" height="7" rx="1"/><path d="M39.5 132 L48 154 H31 Z"/></g>
+            <g class="pino"><rect x="58" y="160" width="3" height="6" rx="1"/><path d="M59.5 145 L66 162 H53 Z"/></g>
+            <g class="pino"><rect x="226" y="130" width="3" height="7" rx="1"/><path d="M227.5 112 L235 132 H220 Z"/></g>
+            <g class="pino"><rect x="300" y="198" width="3" height="8" rx="1"/><path d="M301.5 174 L311 200 H292 Z"/></g>
+            <g class="pino"><rect x="140" y="206" width="3" height="7" rx="1"/><path d="M141.5 186 L150 208 H133 Z"/></g>
+            <g class="cabana">
+              <circle class="humo humo--1" cx="337.5" cy="88" r="3"/>
+              <circle class="humo humo--2" cx="337.5" cy="88" r="3"/>
+              <rect class="cabana__chimenea" x="335" y="93" width="5" height="10"/>
+              <path class="cabana__techo" d="M 309 110 L 327 94 L 345 110 Z"/>
+              <rect class="cabana__muro" x="313" y="109" width="28" height="19" rx="2"/>
+              <rect class="cabana__ventana" x="316" y="113" width="7" height="6" rx="1.5"/>
+              <rect class="cabana__puerta" x="327" y="116" width="8" height="12" rx="2"/>
+            </g>
+            <path class="camino" id="ruta" d="M 22 214 C 90 214 96 178 156 176 S 238 186 262 160 S 292 132 322 130"/>
+            <path class="camino__linea" d="M 22 214 C 90 214 96 178 156 176 S 238 186 262 160 S 292 132 322 130"/>
+            <g id="banderitas"></g>
+            <g class="carro" id="carro">
+              <ellipse class="carro__sombra" cx="0" cy="3" rx="22" ry="3"/>
+              <g class="carro__cuerpo">
+                <rect class="carro__parrilla" x="-10" y="-29" width="20" height="1.5" rx="0.75"/>
+                <rect class="carro__lena carro__lena--1" x="-8" y="-32.5" width="15" height="3.5" rx="1.75"/>
+                <rect class="carro__lena carro__lena--2" x="-5" y="-36" width="11" height="3.5" rx="1.75"/>
+                <path class="carro__cabina" d="M -13 -17 L -8 -27 Q -7 -28.5 -5 -28.5 H 7 Q 9 -28.5 10 -27 L 15 -17 Z"/>
+                <path class="carro__ventana" d="M -10 -18 L -6.3 -25.8 H 0 V -18 Z"/>
+                <path class="carro__ventana" d="M 2 -18 V -25.8 H 7.6 L 11.6 -18 Z"/>
+                <rect class="carro__carroceria" x="-23" y="-18" width="46" height="14" rx="6.5"/>
+                <circle class="carro__faro" cx="20.5" cy="-12" r="2.3"/>
+                <rect class="carro__calavera" x="-23.5" y="-14.5" width="3" height="4.5" rx="1.2"/>
+                <path class="carro__corazon" d="M 3 -7.5 C -1.5 -10.5 0 -14.3 3 -12.4 C 6 -14.3 7.5 -10.5 3 -7.5 Z"/>
+              </g>
+              <g class="rueda">
+                <circle class="rueda__llanta" cx="-13" cy="-3" r="6"/><circle class="rueda__rin" cx="-13" cy="-3" r="2.6"/>
+                <line class="rueda__rayo" x1="-13" y1="-3" x2="-13" y2="-7.6"/>
+              </g>
+              <g class="rueda">
+                <circle class="rueda__llanta" cx="13" cy="-3" r="6"/><circle class="rueda__rin" cx="13" cy="-3" r="2.6"/>
+                <line class="rueda__rayo" x1="13" y1="-3" x2="13" y2="-7.6"/>
+              </g>
+            </g>
+          </svg>
+        </section>
+
+        <!-- ---------- Preparativos (resumen, antes del viaje) ---------- -->
+        <section class="tarjeta resumen" data-cuando="antes" aria-labelledby="titulo-resumen">
+          <div class="resumen__fila">
+            <div>
+              <h3 class="tarjeta__titulo" id="titulo-resumen">Preparativos</h3>
+              <p class="ayuda" id="resumen-texto"></p>
+            </div>
+            <button class="enlace" type="button" data-ir="listas">Ver listas</button>
+          </div>
+          <div class="barra"><span class="barra__relleno" id="resumen-barra"></span></div>
+          <p class="resumen__sigue" id="resumen-sigue"></p>
+        </section>
+
+        <!-- ---------- Próxima parada (durante el viaje) ---------- -->
+        <section class="tarjeta proxima" id="proxima" data-cuando="viaje" aria-labelledby="titulo-proxima">
+          <span class="proxima__icono" aria-hidden="true">
+            <svg class="proxima__pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+            <svg class="proxima__regalo" viewBox="0 0 24 24"><path d="M4.5 11h15v8a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="3" y="7" width="18" height="4" rx="1.5"/><path d="M12 7v14"/><path d="M12 7C10.5 4 7 3.6 7 5.8 7 7 10 7 12 7zM12 7c1.5-3 5-3.4 5-1.2C17 7 14 7 12 7z"/></svg>
+          </span>
+          <div>
+            <h3 class="proxima__titulo" id="titulo-proxima">Próxima parada</h3>
+            <p class="proxima__actividad" id="proxima-actividad">…</p>
+            <p class="proxima__hora" id="proxima-hora"></p>
+            <a class="enlace-mapa" id="proxima-mapa" target="_blank" rel="noopener" hidden>Cómo llegar</a>
+          </div>
+        </section>
+
+        <!-- ---------- Playlist ---------- -->
+        <section class="tarjeta playlist" id="playlist" data-vacia="true" aria-labelledby="titulo-playlist">
+          <svg class="playlist__disco" viewBox="0 0 48 48" aria-hidden="true">
+            <circle class="disco__vinil" cx="24" cy="24" r="23"/>
+            <circle class="disco__surco" cx="24" cy="24" r="18"/>
+            <circle class="disco__surco" cx="24" cy="24" r="13.5"/>
+            <path class="disco__brillo" d="M 9 15 A 17 17 0 0 1 17 8.5"/>
+            <circle class="disco__etiqueta" cx="24" cy="24" r="8"/>
+            <circle class="disco__hoyo" cx="24" cy="24" r="1.8"/>
+          </svg>
+          <div class="playlist__texto">
+            <h3 class="playlist__titulo" id="titulo-playlist">Playlist del camino</h3>
+            <p class="playlist__nombre" id="playlist-nombre"></p>
+          </div>
+          <a class="playlist__enlace" id="playlist-enlace" href="#" target="_blank" rel="noopener">Poner música</a>
+        </section>
+
+        <!-- ---------- Itinerario ---------- -->
+        <section class="itinerario" aria-labelledby="titulo-itinerario">
+          <header class="itinerario__cabecera">
+            <h3 class="seccion__titulo" id="titulo-itinerario">Itinerario</h3>
+            <button class="enlace" type="button" data-ir="plan" data-solo="piloto">Editar</button>
+          </header>
+          <div id="itinerario"></div>
+        </section>
+      </section>
+
+      <!-- ================= VISTA: GASTOS (solo piloto) ================= -->
+      <section class="vista" id="vista-gastos" data-vista="gastos" data-solo="piloto" aria-labelledby="titulo-gastos" hidden>
+        <h2 class="seccion__titulo" id="titulo-gastos">Nuevo gasto</h2>
+
+        <form class="tarjeta form-gasto" id="form-gasto" autocomplete="off">
+          <!-- <fieldset> agrupa los botones de rubro; <legend> es su título. Son radios: solo uno a la vez. -->
+          <fieldset class="rubros">
+            <legend class="campo__label">¿De qué fue?</legend>
+            <div class="atajos" id="atajos-rubros"></div>
+          </fieldset>
+          <div class="campo">
+            <label class="campo__label" for="gasto-concepto">Concepto (opcional)</label>
+            <input class="campo__input" id="gasto-concepto" name="concepto" type="text" maxlength="60"
+                   placeholder="Ej. Pastes en el centro" autocapitalize="sentences" enterkeyhint="next">
+          </div>
+          <div class="campo">
+            <label class="campo__label" for="gasto-monto">Monto</label>
+            <div class="campo__monto">
+              <span class="campo__prefijo" aria-hidden="true">$</span>
+              <input class="campo__input campo__input--monto" id="gasto-monto" name="monto"
+                     type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="0" enterkeyhint="done">
+            </div>
+          </div>
+          <button class="boton" type="submit">Guardar gasto</button>
+        </form>
+
+        <section class="seccion" aria-labelledby="titulo-sobres">
+          <h3 class="seccion__titulo" id="titulo-sobres">Sobres de efectivo</h3>
+          <p class="ayuda">Retira el efectivo el jueves 14 y sepáralo así. Cada gasto se descuenta de su sobre.</p>
+          <div class="sobres" id="sobres"></div>
+        </section>
+
+        <section class="seccion" aria-labelledby="titulo-movimientos">
+          <h3 class="seccion__titulo" id="titulo-movimientos">Movimientos</h3>
+          <ul class="tarjeta lista-gastos" id="lista-gastos" role="list"></ul>
+          <p class="vacio" id="gastos-vacio" hidden>Todavía no hay gastos. Registra el primero arriba.</p>
+        </section>
+      </section>
+
+      <!-- ================= VISTA: LISTAS DE PREPARATIVOS (los dos) ================= -->
+      <section class="vista" id="vista-listas" data-vista="listas" aria-labelledby="titulo-listas" hidden>
+        <header class="maleta__cabecera">
+          <h2 class="seccion__titulo" id="titulo-listas">Preparativos</h2>
+          <p class="maleta__cuenta" id="listas-texto"></p>
+        </header>
+        <div class="barra" id="listas-barra" role="progressbar" aria-labelledby="listas-texto" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <span class="barra__relleno"></span>
+        </div>
+        <div class="grupos" id="grupos"></div>
+      </section>
+
+      <!-- ================= VISTA: ÁLBUM (los dos) ================= -->
+      <section class="vista" id="vista-album" data-vista="album" aria-labelledby="titulo-album" hidden>
+        <header class="album__cabecera">
+          <h2 class="seccion__titulo" id="titulo-album">Álbum</h2>
+          <p class="ayuda">Cada parada guarda sus fotos. Se van abriendo conforme llegan.</p>
+        </header>
+        <div class="album" id="album"></div>
+        <p class="tarjeta vacio" id="album-vacio" hidden>Las fotos se abren cuando lleguemos a la primera parada, el viernes 15 de enero.</p>
+        <input class="sr-only" id="input-fotos" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+      </section>
+
+      <!-- ================= VISTA: PLAN (solo piloto) ================= -->
+      <section class="vista" id="vista-plan" data-vista="plan" data-solo="piloto" aria-labelledby="titulo-plan" hidden>
+        <header>
+          <h2 class="seccion__titulo" id="titulo-plan">Plan del viaje</h2>
+          <p class="ayuda">Solo tú ves esta pestaña. Lo que cambies aquí le llega a Mar.</p>
+        </header>
+
+        <section class="tarjeta recorrer" aria-labelledby="titulo-recorrer">
+          <h3 class="tarjeta__titulo" id="titulo-recorrer">¿Vamos tarde o temprano?</h3>
+          <p class="ayuda">Mueve todas las paradas que faltan. Las que ya pasaron no cambian.</p>
+          <div class="recorrer__botones" id="recorrer" role="group" aria-label="Mover paradas pendientes">
+            <button class="pastilla" type="button" data-minutos="-30">−30 min</button>
+            <button class="pastilla" type="button" data-minutos="-15">−15 min</button>
+            <button class="pastilla" type="button" data-minutos="15">+15 min</button>
+            <button class="pastilla" type="button" data-minutos="30">+30 min</button>
+            <button class="pastilla" type="button" data-minutos="60">+1 h</button>
+          </div>
+        </section>
+
+        <section class="plan-paradas" aria-labelledby="titulo-plan-paradas">
+          <header class="plan-paradas__cabecera">
+            <h3 class="seccion__titulo" id="titulo-plan-paradas">Paradas</h3>
+            <button class="boton boton--compacto" type="button" id="boton-nueva-parada">Agregar parada</button>
+          </header>
+          <div class="plan-dias" id="plan-paradas"></div>
+          <p class="tarjeta vacio" id="plan-vacio" hidden>No hay paradas. Agrega la primera.</p>
+        </section>
+
+        <section class="plan-paradas" aria-labelledby="titulo-plan-pistas">
+          <header class="plan-paradas__cabecera">
+            <h3 class="seccion__titulo" id="titulo-plan-pistas">Pistas para Mar</h3>
+            <button class="boton boton--compacto" type="button" id="boton-nueva-pista">Agregar pista</button>
+          </header>
+          <p class="ayuda">Cada pista se le abre sola en su fecha, en la cuenta regresiva.</p>
+          <ul class="tarjeta plan-lista" id="plan-pistas" role="list"></ul>
+        </section>
+
+        <section class="tarjeta" aria-labelledby="titulo-plan-playlist">
+          <h3 class="tarjeta__titulo" id="titulo-plan-playlist">Playlist del camino</h3>
+          <form class="form-apilado" id="form-playlist" autocomplete="off">
+            <div class="campo">
+              <label class="campo__label" for="playlist-nombre-input">Nombre</label>
+              <input class="campo__input" id="playlist-nombre-input" name="nombre" type="text" maxlength="40">
+            </div>
+            <div class="campo">
+              <label class="campo__label" for="playlist-url">Enlace</label>
+              <input class="campo__input" id="playlist-url" name="url" type="url" inputmode="url" placeholder="https://open.spotify.com/playlist/…">
+            </div>
+            <button class="boton" type="submit">Guardar playlist</button>
+          </form>
+        </section>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= NAVEGACIÓN INFERIOR ================= -->
+  <nav class="nav" id="nav" aria-label="Secciones" hidden>
+    <button class="nav__boton" type="button" data-ir="viaje" aria-controls="vista-viaje" aria-current="page">
+      <span class="nav__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 16V11.5L7 7h10l2 4.5V16"/><path d="M3.5 16h17"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/><path d="M5 11.5h14"/></svg></span>
+      <span>Viaje</span>
+    </button>
+    <button class="nav__boton" type="button" data-ir="gastos" data-solo="piloto" aria-controls="vista-gastos">
+      <span class="nav__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.3"/></svg></span>
+      <span>Gastos</span>
+    </button>
+    <button class="nav__boton" type="button" data-ir="listas" aria-controls="vista-listas">
+      <span class="nav__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7.5" width="16" height="12" rx="3"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="m9 13.5 2 2 4-4"/></svg></span>
+      <span>Listas</span>
+    </button>
+    <button class="nav__boton" type="button" data-ir="album" aria-controls="vista-album">
+      <span class="nav__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 16-4.5-4.5-8.5 7.5"/></svg></span>
+      <span>Álbum</span>
+    </button>
+    <button class="nav__boton" type="button" data-ir="plan" data-solo="piloto" aria-controls="vista-plan">
+      <span class="nav__icono" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5v-.7a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 3.8v.7"/><path d="M9 10h6M9 14h4"/></svg></span>
+      <span>Plan</span>
+    </button>
+  </nav>
+
+  <!-- ================= DIÁLOGOS ================= -->
+
+  <!-- Editor de parada -->
+  <dialog class="hoja" id="dialogo-parada" aria-labelledby="editor-titulo">
+    <form class="hoja__contenido form-apilado" id="form-parada" autocomplete="off">
+      <h2 class="hoja__titulo" id="editor-titulo">Editar parada</h2>
+      <div class="campo-doble">
+        <div class="campo">
+          <label class="campo__label" for="parada-dia">Día</label>
+          <select class="campo__input campo__select" id="parada-dia" name="dia" required></select>
+        </div>
+        <div class="campo">
+          <label class="campo__label" for="parada-hora">Hora</label>
+          <input class="campo__input" id="parada-hora" name="hora" type="time" required>
+        </div>
+      </div>
+      <div class="campo">
+        <label class="campo__label" for="parada-actividad">¿Qué hacemos?</label>
+        <input class="campo__input" id="parada-actividad" name="actividad" type="text" required maxlength="60" autocapitalize="sentences">
+      </div>
+      <div class="campo">
+        <label class="campo__label" for="parada-detalle">Detalle (lo ven los dos)</label>
+        <input class="campo__input" id="parada-detalle" name="detalle" type="text" maxlength="140" autocapitalize="sentences">
+      </div>
+      <div class="campo">
+        <label class="campo__label" for="parada-lugar">Lugar para el mapa</label>
+        <input class="campo__input" id="parada-lugar" name="lugar" type="text" maxlength="120" placeholder="Ej. Presa El Cedral, Mineral del Chico">
+      </div>
+      <div class="campo">
+        <label class="campo__label" for="parada-logistica">Logística (solo tú)</label>
+        <textarea class="campo__input campo__area" id="parada-logistica" name="logistica" rows="2" maxlength="400"
+                  placeholder="Teléfonos, montos, recordatorios"></textarea>
+      </div>
+      <label class="interruptor">
+        <input class="interruptor__input" type="checkbox" name="sorpresa" role="switch">
+        <span class="interruptor__texto">
+          <strong>Es sorpresa</strong>
+          <span>Mar verá "Sorpresa" hasta que lleguen.</span>
+        </span>
+      </label>
+      <div class="campo">
+        <label class="campo__label" for="parada-nota">Notita para Mar (opcional)</label>
+        <textarea class="campo__input campo__area" id="parada-nota" name="nota" rows="3" maxlength="400"
+                  placeholder="Se abre cuando lleguen a esta parada"></textarea>
+      </div>
+      <div class="hoja__acciones">
+        <button class="boton" type="submit">Guardar parada</button>
+        <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+        <button class="boton boton--peligro" type="button" id="boton-borrar-parada">Borrar parada</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Editor de pista -->
+  <dialog class="hoja" id="dialogo-pista" aria-labelledby="pista-editor-titulo">
+    <form class="hoja__contenido form-apilado" id="form-pista" autocomplete="off">
+      <h2 class="hoja__titulo" id="pista-editor-titulo">Nueva pista</h2>
+      <div class="campo">
+        <label class="campo__label" for="pista-abre">Se le abre a Mar el</label>
+        <input class="campo__input" id="pista-abre" name="abre" type="date" required>
+      </div>
+      <div class="campo">
+        <label class="campo__label" for="pista-texto-input">Pista</label>
+        <textarea class="campo__input campo__area" id="pista-texto-input" name="texto" rows="3" maxlength="240" required></textarea>
+      </div>
+      <div class="hoja__acciones">
+        <button class="boton" type="submit">Guardar pista</button>
+        <button class="boton boton--secundario" type="button" data-cerrar>Cancelar</button>
+        <button class="boton boton--peligro" type="button" id="boton-borrar-pista">Borrar pista</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- La notita, como carta -->
+  <dialog class="hoja hoja--carta" id="dialogo-notita" aria-labelledby="notita-para">
+    <div class="hoja__contenido carta">
+      <svg class="carta__sello" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
+      <p class="carta__para" id="notita-para">Para Mar</p>
+      <p class="carta__texto" id="notita-texto"></p>
+      <p class="carta__firma" id="notita-firma"></p>
+      <p class="carta__parada" id="notita-parada"></p>
+      <button class="boton boton--secundario" type="button" data-cerrar>Cerrar</button>
+    </div>
+  </dialog>
+
+  <!-- Visor de foto -->
+  <dialog class="hoja hoja--foto" id="dialogo-foto" aria-label="Foto del álbum">
+    <div class="hoja__contenido">
+      <img class="visor__img" id="visor-img" alt="">
+      <p class="visor__pie" id="visor-pie"></p>
+      <div class="hoja__acciones hoja__acciones--fila">
+        <button class="boton boton--peligro" type="button" id="boton-quitar-foto">Quitar foto</button>
+        <button class="boton boton--secundario" type="button" data-cerrar>Cerrar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Cuenta y ajustes -->
+  <dialog class="hoja" id="dialogo-cuenta" aria-labelledby="cuenta-titulo">
+    <div class="hoja__contenido form-apilado">
+      <h2 class="hoja__titulo" id="cuenta-titulo">Cuenta y ajustes</h2>
+
+      <div class="form-apilado" id="cuenta-local">
+        <p class="ayuda">Modo de prueba: todo se guarda solo en este teléfono. Para que tú y Mar vean lo mismo en tiempo real, conecta Firebase (los pasos están en el README).</p>
+        <div class="form-apilado" data-solo="piloto">
+          <p class="campo__label">Enlace para el teléfono de Mar</p>
+          <p class="enlace-copiable" id="enlace-mar"></p>
+          <button class="boton boton--secundario" type="button" id="boton-copiar-enlace">Copiar enlace</button>
+        </div>
+        <button class="boton boton--peligro" type="button" id="boton-reiniciar">Borrar los datos de este teléfono</button>
+      </div>
+
+      <div class="form-apilado" id="cuenta-firebase" hidden>
+        <p class="ayuda">Entraste como <strong id="cuenta-correo"></strong>. Todo se sincroniza entre los dos teléfonos.</p>
+        <button class="boton boton--secundario" type="button" id="boton-salir">Cerrar sesión</button>
+      </div>
+
+      <button class="boton boton--secundario" type="button" data-cerrar>Listo</button>
+    </div>
+  </dialog>
+
+  <p class="aviso" id="aviso" role="status"></p>
+  <div class="corazones" id="corazones" aria-hidden="true"></div>
+
+  <!-- ================= PLANTILLAS ================= -->
+  <template id="tpl-dia">
+    <section class="dia">
+      <header class="dia__cabecera">
+        <h4 class="dia__nombre"></h4>
+        <p class="dia__fecha"></p>
+      </header>
+      <ol class="linea" role="list"></ol>
+    </section>
+  </template>
+
+  <template id="tpl-evento">
+    <li class="evento">
+      <time class="evento__hora"></time>
+      <div class="evento__info">
+        <p class="evento__actividad"></p>
+        <span class="evento__etiqueta"></span>
+        <p class="evento__detalle"></p>
+        <p class="evento__logistica" data-solo="piloto"></p>
+        <div class="evento__acciones">
+          <a class="evento__mapa" target="_blank" rel="noopener" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+            <span>Mapa</span>
+          </a>
+          <button class="evento__nota" type="button" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+            <span class="evento__nota-texto"></span>
+          </button>
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <template id="tpl-gasto">
+    <li class="gasto">
+      <span class="gasto__inicial" aria-hidden="true"></span>
+      <div class="gasto__info">
+        <p class="gasto__concepto"></p>
+        <p class="gasto__hora"></p>
+      </div>
+      <p class="gasto__monto"></p>
+      <button class="gasto__borrar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <template id="tpl-sobre">
+    <article class="tarjeta sobre">
+      <header class="sobre__cabecera">
+        <span class="sobre__icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+        </span>
+        <div class="sobre__nombres">
+          <h4 class="sobre__nombre"></h4>
+          <p class="sobre__planeado"></p>
+        </div>
+        <p class="sobre__queda"></p>
+      </header>
+      <div class="barra barra--sobre"><span class="barra__relleno"></span></div>
+      <ul class="sobre__rubros" role="list"></ul>
+      <p class="sobre__consejo"></p>
+    </article>
+  </template>
+
+  <template id="tpl-grupo">
+    <section class="tarjeta grupo">
+      <header class="grupo__cabecera">
+        <div>
+          <h3 class="grupo__titulo"></h3>
+          <p class="grupo__cuando"></p>
+        </div>
+        <p class="grupo__cuenta"></p>
+      </header>
+      <ul class="lista-tareas" role="list"></ul>
+      <form class="form-tarea" autocomplete="off">
+        <input class="campo__input" name="texto" type="text" required maxlength="80" placeholder="Agregar algo" enterkeyhint="done" autocapitalize="sentences">
+        <button class="boton boton--compacto boton--suave" type="submit">Agregar</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-tarea">
+    <li class="tarea-fila">
+      <label class="tarea">
+        <input class="tarea__check" type="checkbox">
+        <span class="tarea__texto"></span>
+        <span class="tarea__candado" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="sr-only">solo tú lo ves</span>
+        </span>
+        <span class="tarea__quien"></span>
+      </label>
+      <button class="tarea__borrar" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <template id="tpl-pista">
+    <li class="pista-item">
+      <span class="pista-item__fecha"></span>
+      <p class="pista-item__texto"></p>
+    </li>
+  </template>
+
+  <template id="tpl-plan-dia">
+    <section class="plan-dia">
+      <h4 class="plan-dia__nombre"></h4>
+      <ul class="tarjeta plan-lista" role="list"></ul>
+    </section>
+  </template>
+
+  <template id="tpl-plan-fila">
+    <li>
+      <button class="plan-parada" type="button">
+        <span class="plan-parada__hora"></span>
+        <span class="plan-parada__actividad"></span>
+        <span class="plan-parada__iconos">
+          <span class="icono-regalo" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11h15v8a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/><rect x="3" y="7" width="18" height="4" rx="1.5"/><path d="M12 7v14"/></svg>
+            <span class="sr-only">sorpresa</span>
+          </span>
+          <span class="icono-sobre" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>
+            <span class="sr-only">con notita</span>
+          </span>
+        </span>
+        <svg class="plan-parada__flecha" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <template id="tpl-album-parada">
+    <section class="tarjeta album__parada">
+      <header>
+        <h3 class="album__titulo"></h3>
+        <p class="album__cuando"></p>
+      </header>
+      <div class="album__fotos">
+        <button class="album__agregar" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+          <span>Foto</span>
+        </button>
+      </div>
+    </section>
+  </template>
+
+  <template id="tpl-foto">
+    <button class="foto" type="button"><img alt="" loading="lazy"></button>
+  </template>
+
+  <template id="tpl-banderita">
+    <svg><g class="banderita"><circle class="banderita__punto" r="6.5"/><text class="banderita__texto" y="-12" text-anchor="middle"></text></g></svg>
+  </template>
+</body>
+</html>
