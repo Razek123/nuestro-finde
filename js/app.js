@@ -107,6 +107,7 @@ const notaLeida = (parada) => Boolean(E().lecturas[parada.id]);
 
 async function iniciar() {
   registrarServiceWorker();
+  pedirAlmacenamientoPersistente();
 
   if (!firebaseConfig) {
     // --- Modo local ---
@@ -283,7 +284,18 @@ $('#boton-reiniciar').addEventListener('click', async (evento) => {
   location.reload();
 });
 
-$('#boton-salir').addEventListener('click', () => {
+// Cerrar sesión pide dos toques, para que no pase por accidente.
+$('#boton-salir').addEventListener('click', (evento) => {
+  const boton = evento.currentTarget;
+  if (boton.dataset.confirmar !== 'si') {
+    boton.dataset.confirmar = 'si';
+    boton.textContent = 'Toca otra vez para cerrar sesión';
+    setTimeout(() => {
+      delete boton.dataset.confirmar;
+      boton.textContent = 'Cerrar sesión';
+    }, 4000);
+    return;
+  }
   $('#dialogo-cuenta').close();
   datos?.cerrar();
   sesionFirebase?.salir();
@@ -1333,6 +1345,12 @@ function alCambiarDatos(claves) {
   if (claves.has('preparativos')) pintarListas();
   if (claves.has('fotos')) pintarAlbum();
   if (claves.has('playlist')) pintarPlaylist();
+}
+
+// Le pide al navegador que no borre los datos de la app (sesión y copia sin conexión)
+// aunque el teléfono se quede sin espacio. Si no lo concede, no pasa nada: la sesión sigue guardada igual.
+function pedirAlmacenamientoPersistente() {
+  navigator.storage?.persist?.().catch(() => {});
 }
 
 // Service worker: guarda la app en el teléfono para que abra sin señal (solo en https).

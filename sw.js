@@ -11,7 +11,7 @@
 //   - Firestore: no lo tocamos. Firestore tiene su propia caché sin conexión.
 // ==========================================================================
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = `nuestro-finde-${VERSION}`;
 
 const ARCHIVOS = [

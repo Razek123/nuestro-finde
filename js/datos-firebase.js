@@ -32,7 +32,13 @@ export async function crearSesionFirebase(config) {
   ]);
 
   const app = initializeApp(config);
-  const auth = A.getAuth(app);
+
+  // Sesión permanente: se guarda en el teléfono (IndexedDB, y si no se puede, localStorage)
+  // y sobrevive a cerrar la app, apagar el teléfono o quedarse sin señal.
+  // Solo se borra con "Cerrar sesión". Firebase renueva el permiso de acceso solo, sin pedir la contraseña.
+  const auth = A.initializeAuth(app, {
+    persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence],
+  });
 
   // Caché persistente: Firestore guarda una copia en el teléfono. Sin señal, la app sigue
   // funcionando y los cambios se suben solos cuando vuelve la conexión.
