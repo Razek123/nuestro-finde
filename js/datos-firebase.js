@@ -120,6 +120,14 @@ export async function crearDatosFirebase(sesion, rol, { alError } = {}) {
     }).sort((a, b) => a.abre - b.abre);
   }
 
+  // --- Primera carga ---
+  // Promesas que se cumplen cuando llega por primera vez cada colección (para importar sin pisar nada).
+  const avisosDeCarga = {};
+  const primeraCarga = Object.fromEntries(['itinerario', 'pistas', 'preparativos', 'gastos'].map((nombre) => [
+    nombre, new Promise((resolver) => { avisosDeCarga[nombre] = resolver; }),
+  ]));
+  const yaCargo = (nombre) => avisosDeCarga[nombre]?.();
+
   // --- Escuchar colecciones en tiempo real ---
   const cancelaciones = [];
   function escuchar(consulta, alRecibir) {
@@ -134,6 +142,8 @@ export async function crearDatosFirebase(sesion, rol, { alError } = {}) {
   const enMapa = (mapa, clave) => (foto) => {
     mapa.clear();
     foto.forEach((documento) => mapa.set(documento.id, documento.data()));
+    if (mapa === crudo.itinerario) yaCargo('itinerario');
+    if (mapa === crudo.pistas) yaCargo('pistas');
     cambio(clave);
     if (!esPiloto) revisarRevelaciones();
   };
@@ -149,6 +159,7 @@ export async function crearDatosFirebase(sesion, rol, { alError } = {}) {
     escuchar(col('privado'), enMapa(crudo.privado, 'itinerario'));
     escuchar(col('gastos'), (foto) => {
       estado.gastos = foto.docs.map((d) => ({ id: d.id, ...d.data(), creadoEn: d.data().creadoEn.toDate() }));
+      yaCargo('gastos');
       cambio('gastos');
     });
   }
@@ -159,6 +170,7 @@ export async function crearDatosFirebase(sesion, rol, { alError } = {}) {
     : F.query(col('preparativos'), F.where('para', '==', 'ambos'));
   escuchar(consultaPreparativos, (foto) => {
     estado.preparativos = foto.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.orden - b.orden);
+    yaCargo('preparativos');
     cambio('preparativos');
   });
 
@@ -314,6 +326,60 @@ export async function crearDatosFirebase(sesion, rol, { alError } = {}) {
     },
 
     borrarFoto: (id) => F.deleteDoc(ref('fotos', id)),
+
+    // Sube a la nube lo que se guardó en este teléfono cuando la app estaba en modo local.
+    // Tú (piloto): lo del teléfono manda en itinerario, pistas, gastos y playlist; en las listas
+    //   se juntan las dos versiones y una casilla queda marcada si cualquiera de los dos la marcó.
+    // Mar: solo sube sus casillas marcadas, lo que ella agregó y las notitas que ya leyó.
+    async importarLocal(local) {
+      const esperar = esPiloto ? ['itinerario', 'pistas', 'preparativos', 'gastos'] : ['preparativos'];
+      await Promise.all(esperar.map((nombre) => primeraCarga[nombre]));
+
+      const semilla = crearSemilla();
+      const deSemilla = (lista) => new Set(lista.map((x) => x.id));
+      const semillaParadas = deSemilla(semilla.itinerario);
+      const semillaPistas = deSemilla(semilla.pistas);
+      const semillaListas = deSemilla(semilla.preparativos);
+      const remotas = new Map(estado.preparativos.map((t) => [t.id, t]));
+      const lote = F.writeBatch(db);
+
+      if (esPiloto) {
+        const paradasLocales = deSemilla(local.itinerario);
+        local.itinerario.forEach((p) => escribirParada(lote, p));
+        semillaParadas.forEach((id) => {   // las que borraste en el teléfono, se borran también aquí
+          if (!paradasLocales.has(id)) ['itinerario', 'secretos', 'privado', 'lecturas'].forEach((n) => lote.delete(ref(n, id)));
+        });
+
+        const pistasLocales = deSemilla(local.pistas);
+        local.pistas.forEach((p) => escribirPista(lote, p));
+        semillaPistas.forEach((id) => {
+          if (!pistasLocales.has(id)) { lote.delete(ref('pistas', id)); lote.delete(ref('secretos', `pista-${id}`)); }
+        });
+
+        const listasLocales = deSemilla(local.preparativos);
+        local.preparativos.forEach((t) => {
+          const remota = remotas.get(t.id);
+          const hecho = Boolean(t.hecho || remota?.hecho);
+          const hechoPor = t.hecho ? t.hechoPor : (remota?.hechoPor ?? null);
+          lote.set(ref('preparativos', t.id), sinId({ ...t, hecho, hechoPor }));
+        });
+        semillaListas.forEach((id) => { if (!listasLocales.has(id)) lote.delete(ref('preparativos', id)); });
+
+        local.gastos.forEach((g) => lote.set(ref('gastos', g.id), gastoADocumento(g)));
+        if (local.playlist?.url) lote.set(ref('extras', 'playlist'), local.playlist);
+      } else {
+        local.preparativos.filter((t) => t.para === 'ambos').forEach((t) => {
+          const remota = remotas.get(t.id);
+          if (!remota && !semillaListas.has(t.id)) lote.set(ref('preparativos', t.id), sinId(t));   // lo que ella agregó
+          else if (remota && t.hecho && !remota.hecho) {
+            lote.set(ref('preparativos', t.id), sinId({ ...remota, hecho: true, hechoPor: t.hechoPor ?? 'copiloto' }));
+          }
+        });
+      }
+
+      Object.keys(local.lecturas ?? {}).forEach((id) => lote.set(ref('lecturas', id), { leida: true }));
+      await lote.commit();
+    },
 
     cerrar() {
       cancelaciones.forEach((cancelar) => cancelar());

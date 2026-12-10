@@ -25,7 +25,7 @@ import {
   SOBRES, RUBROS, PRESUPUESTO_CENTAVOS, GRUPOS,
 } from './viaje.js';
 import { firebaseConfig, CUENTAS, DOMINIO_USUARIOS } from '../firebase-config.js';
-import { reducirFoto } from './fotos.js';
+import { reducirFoto, fotosLocales } from './fotos.js';
 
 let datos = null;          // el almacén (local o Firebase): datos.estado tiene todo
 let rol = 'piloto';        // 'piloto' (tú) o 'copiloto' (Mar)
@@ -140,6 +140,7 @@ async function iniciar() {
         alError: () => avisar('No se pudo leer algo. Revisa las reglas de Firestore.'),
       });
       arrancarInterfaz(rolUsuario, { modo: 'firebase', correo: usuario.email });
+      subirLoDelTelefono(usuario.uid);
     });
   } catch (error) {
     console.error(error);
@@ -149,6 +150,40 @@ async function iniciar() {
 
 // El rol sale del identificador único (UID) de la cuenta, no del correo:
 // así ningún correo queda publicado en GitHub y nadie puede "hacerse pasar" cambiando su correo.
+// Lo que se guardó en ESTE teléfono cuando la app estaba en modo local (antes de Firebase)
+// se sube a la nube una sola vez por cuenta. Así no se pierde nada de lo que ya tenían.
+async function subirLoDelTelefono(uid) {
+  const marca = `nuestro-finde:subido:${uid}`;
+  try {
+    if (localStorage.getItem(marca)) return;
+  } catch {
+    return;   // sin localStorage tampoco hay nada guardado que subir
+  }
+  const { leerGuardado } = await import('./datos-local.js');
+  const local = leerGuardado();
+  let fotos = [];
+  try { fotos = await fotosLocales.leerTodas(); } catch { /* sin fotos guardadas */ }
+  if (!local && !fotos.length) {
+    localStorage.setItem(marca, new Date().toISOString());
+    return;
+  }
+
+  avisar('Subiendo lo que tenías en este teléfono…');
+  try {
+    if (local) await datos.importarLocal(local);
+    const yaEnLaNube = new Set(E().fotos.map((f) => f.id));
+    for (const foto of fotos) {
+      if (yaEnLaNube.has(foto.id)) continue;
+      await datos.agregarFoto({ ...foto, subidaPor: rol === 'piloto' ? foto.subidaPor : 'copiloto' });
+    }
+    localStorage.setItem(marca, new Date().toISOString());
+    avisar('Listo: ya está todo lo que tenías guardado');
+  } catch (error) {
+    console.error(error);
+    avisar('No se pudo subir lo de este teléfono. Lo intento al volver a abrir.');
+  }
+}
+
 function rolDeCuenta(uid) {
   if (uid && uid === CUENTAS.piloto) return 'piloto';
   if (uid && uid === CUENTAS.copiloto) return 'copiloto';

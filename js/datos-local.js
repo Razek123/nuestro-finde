@@ -20,7 +20,8 @@ function revivirFechas(estado) {
   return estado;
 }
 
-function leerGuardado() {
+// También la usa el modo Firebase para subir a la nube lo que se guardó antes en el teléfono.
+export function leerGuardado() {
   try {
     const texto = localStorage.getItem(CLAVE);
     return texto ? revivirFechas(JSON.parse(texto)) : null;
