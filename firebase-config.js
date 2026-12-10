@@ -1,30 +1,29 @@
 // ==========================================================================
 // firebase-config.js
 //
-// Mientras firebaseConfig sea null, la app funciona en "modo local":
-// todo se guarda solo en el teléfono donde la abres.
+// Conexión con el proyecto de Firebase "nuestro-finde".
+// Estos datos NO son secretos: Firebase está hecho para que vayan en el código.
+// Lo que protege la información son las reglas (firestore.rules) y las contraseñas.
 //
-// Para que tú y Mar vean lo mismo en tiempo real, sigue el README (paso "Conectar Firebase")
-// y pega aquí la configuración de tu proyecto. Estos datos NO son secretos: Firebase está hecho
-// para que vayan en el código. Lo que protege la información son las reglas (firestore.rules).
+// Si pones firebaseConfig = null, la app vuelve al "modo local" (sin sincronizar).
 // ==========================================================================
 
-export const firebaseConfig = null;
-
-/* Así se ve cuando lo llenes (cópialo de la consola de Firebase):
-
 export const firebaseConfig = {
-  apiKey: 'AIza...',
+  apiKey: 'AIzaSyBoUY5k_1iyirb3czN6cJK3x-qZtdive7E',
   authDomain: 'nuestro-finde.firebaseapp.com',
   projectId: 'nuestro-finde',
   storageBucket: 'nuestro-finde.firebasestorage.app',
-  messagingSenderId: '1234567890',
-  appId: '1:1234567890:web:abc123',
+  messagingSenderId: '70789547320',
+  appId: '1:70789547320:web:71264bd2fd94ab1fd5adcd',
 };
-*/
 
-// Los correos con los que van a entrar. Deben ser los mismos que pongas en firestore.rules.
-export const CORREOS = {
-  piloto: '',     // el tuyo
-  copiloto: '',   // el de Mar
+// Cada cuenta se reconoce por su UID (el identificador único que le da Firebase).
+// Son los mismos que están en firestore.rules. Si algún día cambias de cuenta, cámbialos en los dos lados.
+export const CUENTAS = {
+  piloto: 'bx9FVK8UatWjTtGKpvg03Qbu9RN2',     // tu cuenta
+  copiloto: 'F64jOat6MDUPRM5WNOv4uEcrhk93',   // la de Mar
 };
+
+// Para entrar se escribe solo el usuario ("piloto" o "mar"); la app le agrega este dominio.
+// example.com está reservado para ejemplos: nunca le llega un correo a nadie.
+export const DOMINIO_USUARIOS = 'example.com';

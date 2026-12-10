@@ -4,18 +4,16 @@ rules_version = '2';
 // Reglas de seguridad de Firestore para "Nuestro finde".
 // Pégalas en: Consola de Firebase → Firestore Database → Reglas → Publicar.
 //
-// ANTES DE PUBLICAR: cambia los dos correos de abajo por los reales
-// (los mismos que pusiste en firebase-config.js y en Authentication).
+// Cada cuenta se reconoce por su UID (identificador único de Firebase),
+// los mismos que están en firebase-config.js → CUENTAS.
 // ==========================================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function correo() {
-      return request.auth != null ? request.auth.token.email.lower() : '';
-    }
-    function esPiloto()   { return correo() == 'TU_CORREO@ejemplo.com'; }
-    function esCopiloto() { return correo() == 'CORREO_DE_MAR@ejemplo.com'; }
+    function uid()        { return request.auth != null ? request.auth.uid : ''; }
+    function esPiloto()   { return uid() == 'bx9FVK8UatWjTtGKpvg03Qbu9RN2'; }
+    function esCopiloto() { return uid() == 'F64jOat6MDUPRM5WNOv4uEcrhk93'; }
     function esMiembro()  { return esPiloto() || esCopiloto(); }
 
     match /viajes/{viaje} {

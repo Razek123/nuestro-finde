@@ -12,36 +12,24 @@ HTML, CSS y JavaScript sin librerías. Firebase es opcional y sirve para sincron
 
 Ya instalada, abre como app (sin barra del navegador) y funciona aunque no haya señal.
 
-## Dos modos
+## Entrar
 
-| | Modo local (como viene) | Modo Firebase |
-|---|---|---|
-| Dónde se guarda | Solo en el teléfono donde la abres | En la nube, se sincroniza en los dos teléfonos |
-| Quién eres | Tu teléfono es "piloto". El de Mar se marca abriendo el enlace con `?yo=mar` | Cada quien entra con su correo y contraseña |
-| Para qué sirve | Probar todo ya mismo | Usarla de verdad con Mar |
-
-En modo local, el botón con tu inicial (arriba a la derecha) tiene el enlace para el teléfono de Mar
-y el botón "Ver como: Yo / Mar" te deja ver cómo la ve ella.
+Tú entras con tu correo y Mar con su usuario (**mar**); cada quien con su contraseña. La sesión se queda guardada en cada teléfono
+y es independiente: lo que ve cada cuenta lo deciden las reglas de Firestore, no la app.
+Todo se actualiza en vivo en los dos teléfonos. Para salir: botón con tu inicial → Cerrar sesión.
 
 **Probar otra fecha:** agrega `?ahora=2027-01-16T17:00` a la dirección para ver la app como si fuera ese momento.
 
-## Conectar Firebase (unos 10 minutos, gratis)
+## Firebase (ya conectado)
 
-1. Entra a https://console.firebase.google.com → **Crear un proyecto** (sin Google Analytics).
-2. En la página del proyecto, toca el ícono **Web `</>`** → ponle un nombre → **Registrar app**.
-   Copia el objeto `firebaseConfig` que aparece.
-3. Abre `firebase-config.js`, reemplaza `null` por ese objeto y pon los dos correos en `CORREOS`.
-4. **Authentication** → Comenzar → **Correo electrónico/contraseña** → Habilitar.
-   En la pestaña **Usuarios** → **Agregar usuario**: crea el tuyo y el de Mar (con contraseña).
-5. **Authentication** → Configuración → **Dominios autorizados** → agrega `razek123.github.io`.
-6. **Firestore Database** → Crear base de datos → modo producción → ubicación cercana (por ejemplo `nam5`).
-7. **Firestore Database** → **Reglas** → pega el contenido de `firestore.rules`,
-   cambia los dos correos de ejemplo por los reales → **Publicar**.
-8. Sube los cambios a GitHub. Entra primero tú: la app carga sola el Plan Maestro en Firestore.
-   Después entra Mar con su cuenta.
+- Proyecto: **nuestro-finde** (plan gratuito Spark), con Firestore y Authentication.
+- Dos cuentas separadas: la tuya (con tu correo) y la de Mar (usuario **mar**), cada una con su contraseña.
+  Nadie más puede registrarse (el registro está desactivado en Authentication).
+- Cada cuenta se reconoce por su UID; las reglas de `firestore.rules` usan esos UID.
+  Así Mar nunca puede leer gastos, logística ni sorpresas antes de tiempo, ni desde la consola.
+- Las fotos se guardan dentro de Firestore (achicadas a ~200 KB), sin Firebase Storage ni plan de pago.
 
-Las fotos se guardan dentro de Firestore (achicadas a ~200 KB), así que no hace falta Firebase Storage
-ni el plan de pago.
+**Cambiar una contraseña:** consola de Firebase → Authentication → Usuarios → menú ⋮ de la cuenta → Restablecer contraseña.
 
 ## Archivos
 
@@ -54,7 +42,7 @@ ni el plan de pago.
 | `js/datos-local.js` | Guarda en el teléfono (modo local) |
 | `js/datos-firebase.js` | Guarda en Firestore (modo Firebase) |
 | `js/fotos.js` | Achica fotos y las guarda en el teléfono |
-| `firebase-config.js` | Tu configuración de Firebase (vacía = modo local) |
+| `firebase-config.js` | Conexión con Firebase y los UID de cada cuenta |
 | `firestore.rules` | Quién puede leer y escribir qué en Firestore |
 | `sw.js` | Service worker: deja la app disponible sin señal |
 | `manifest.webmanifest` | Nombre, ícono y colores al instalarla |

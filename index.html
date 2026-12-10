@@ -44,12 +44,14 @@
   <section class="login" id="login" aria-labelledby="titulo-login" hidden>
     <svg class="login__corazon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>
     <h1 class="login__titulo" id="titulo-login">Nuestro finde</h1>
-    <p class="ayuda">Entra con tu correo y tu contraseña.</p>
+    <p class="ayuda">Entra con tu usuario (o correo) y tu contraseña.</p>
     <form class="tarjeta form-apilado" id="form-login">
       <div class="campo">
-        <label class="campo__label" for="login-correo">Correo</label>
-        <!-- autocomplete="username"/"current-password": el teléfono ofrece guardar y autollenar la contraseña. -->
-        <input class="campo__input" id="login-correo" name="correo" type="email" autocomplete="username" required>
+        <label class="campo__label" for="login-correo">Usuario</label>
+        <!-- autocomplete="username"/"current-password": el teléfono ofrece guardar y autollenar la contraseña.
+             autocapitalize="none": que el teclado no ponga "Mar" con mayúscula. -->
+        <input class="campo__input" id="login-correo" name="correo" type="text" autocomplete="username"
+               autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Tu usuario o correo" required>
       </div>
       <div class="campo">
         <label class="campo__label" for="login-clave">Contraseña</label>

@@ -24,7 +24,7 @@ import {
   TITULO, NOMBRES, ZONA, DIAS_DEL_VIAJE, INICIO_CUENTA, CLIMA, fechaDesde,
   SOBRES, RUBROS, PRESUPUESTO_CENTAVOS, GRUPOS,
 } from './viaje.js';
-import { firebaseConfig, CORREOS } from '../firebase-config.js';
+import { firebaseConfig, CUENTAS, DOMINIO_USUARIOS } from '../firebase-config.js';
 import { reducirFoto } from './fotos.js';
 
 let datos = null;          // el almacén (local o Firebase): datos.estado tiene todo
@@ -127,7 +127,7 @@ async function iniciar() {
         mostrarPantalla('login');
         return;
       }
-      const rolUsuario = rolDeCorreo(usuario.email);
+      const rolUsuario = rolDeCuenta(usuario.uid);
       if (!rolUsuario) {
         mostrarErrorLogin('Esta cuenta no está invitada a este viaje.');
         sesionFirebase.salir();
@@ -146,11 +146,18 @@ async function iniciar() {
   }
 }
 
-function rolDeCorreo(correo = '') {
-  const c = correo.toLowerCase();
-  if (c && c === CORREOS.piloto.toLowerCase()) return 'piloto';
-  if (c && c === CORREOS.copiloto.toLowerCase()) return 'copiloto';
+// El rol sale del identificador único (UID) de la cuenta, no del correo:
+// así ningún correo queda publicado en GitHub y nadie puede "hacerse pasar" cambiando su correo.
+function rolDeCuenta(uid) {
+  if (uid && uid === CUENTAS.piloto) return 'piloto';
+  if (uid && uid === CUENTAS.copiloto) return 'copiloto';
   return null;
+}
+
+// "mar" → "mar@example.com". Se escribe solo el usuario; el dominio se agrega aquí.
+function correoDeUsuario(texto) {
+  const limpio = texto.trim().toLowerCase();
+  return limpio.includes('@') ? limpio : `${limpio}@${DOMINIO_USUARIOS}`;
 }
 
 // En modo local, el teléfono de Mar se marca abriendo el enlace con ?yo=mar (se recuerda después).
@@ -191,10 +198,10 @@ $('#form-login').addEventListener('submit', async (evento) => {
   boton.disabled = true;
   mostrarErrorLogin('');
   try {
-    await sesionFirebase.entrar(form.correo.value.trim(), form.clave.value);
+    await sesionFirebase.entrar(correoDeUsuario(form.correo.value), form.clave.value);
     form.reset();
   } catch {
-    mostrarErrorLogin('El correo o la contraseña no coinciden.');
+    mostrarErrorLogin('El usuario o la contraseña no coinciden.');
   } finally {
     boton.disabled = false;
   }
@@ -207,7 +214,7 @@ function arrancarInterfaz(nuevoRol, { modo, correo = '' }) {
   $('#titulo-viaje').textContent = TITULO;
   $('#cuenta-local').hidden = modo !== 'local';
   $('#cuenta-firebase').hidden = modo !== 'firebase';
-  $('#cuenta-correo').textContent = correo;
+  $('#cuenta-correo').textContent = correo.split('@')[0];   // solo el usuario: "piloto" o "mar"
   // El interruptor "Ver como" solo aparece en modo local y en tu teléfono.
   $('#demo').hidden = !(modo === 'local' && nuevoRol === 'piloto');
 
